@@ -129,20 +129,38 @@
             <p id="sf-empty-text">No contributions recorded yet.</p>
           </div>
 
-          <div id="sf-table-wrap" class="table-wrap" style="display:none">
-            <table class="data-table" aria-label="Sinking Fund Contributions">
-              <thead>
-                <tr>
-                  <th>Member</th>
-                  <th>Amount</th>
-                  <th>Date</th>
-                  <th>Notes</th>
-                  <th>Recorded</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="sf-tbody"></tbody>
-            </table>
+          <div id="sf-table-wrap" style="display:none">
+            <h3 style="margin-bottom:var(--space-3)">Member Contribution Summary</h3>
+            <div class="table-wrap">
+              <table class="data-table" aria-label="Member Contribution Summary">
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Payments</th>
+                    <th>Total Contribution</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="sf-summary"></tbody>
+              </table>
+            </div>
+
+            <h3 style="margin:var(--space-5) 0 var(--space-3)">Payment History</h3>
+            <div class="table-wrap">
+              <table class="data-table" aria-label="Sinking Fund Contributions">
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Notes</th>
+                    <th>Recorded</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sf-tbody"></tbody>
+              </table>
+            </div>
           </div>
 
         </div>
@@ -281,6 +299,32 @@
         document.getElementById('stat-month').textContent   = fmtPeso(thisMonth);
       }
 
+      function renderSummary(rows) {
+        const totals = new Map();
+        for (const payment of rows) {
+          const { member_id, member, amount, date, notes } = payment;
+          if (!totals.has(member_id)) {
+            totals.set(member_id, { name: member?.full_name ?? '—', count: 0, centavos: 0, notes: [] });
+          }
+          const entry = totals.get(member_id);
+          entry.count++;
+          entry.centavos += Math.round(Number(amount) * 100);
+          if (notes?.trim()) {
+            entry.notes.push(`<div><strong>${fmtDate(date)}</strong> — ${escHtml(notes.trim())}</div>`);
+          }
+        }
+
+        document.getElementById('sf-summary').innerHTML = [...totals.values()]
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map(entry => `
+            <tr>
+              <td style="color:var(--ivory)">${escHtml(entry.name)}</td>
+              <td>${entry.count}</td>
+              <td style="white-space:nowrap;font-weight:500;color:var(--gold)">${fmtPeso(entry.centavos / 100)}</td>
+              <td style="min-width:200px;white-space:normal;overflow-wrap:anywhere">${entry.notes.join('') || '—'}</td>
+            </tr>`).join('');
+      }
+
       // ── Render table ───────────────────────────────────────────
       function renderTable() {
         const loadingEl = document.getElementById('sf-loading');
@@ -307,6 +351,7 @@
 
         emptyEl.style.display  = 'none';
         tableEl.style.display  = 'block';
+        renderSummary(rows);
 
         tbody.innerHTML = rows.map(c => {
           const memberName  = c.member?.full_name ?? '—';
@@ -339,25 +384,34 @@
         document.getElementById('sf-empty').style.display    = 'none';
         document.getElementById('sf-table-wrap').style.display = 'none';
 
-        const { data, error } = await supabase
-          .from('sinking_fund_contributions')
-          .select(`
-            id, member_id, amount, date, notes, created_at, proof_path,
-            member:profiles!member_id(full_name),
-            recorder:profiles!recorded_by(full_name)
-          `)
-          .order('date', { ascending: false })
-          .order('created_at', { ascending: false });
+        const contributions = [];
+        const pageSize = 500;
+        while (true) {
+          const { data, error } = await supabase
+            .from('sinking_fund_contributions')
+            .select(`
+              id, member_id, amount, date, notes, created_at, proof_path,
+              member:profiles!member_id(full_name),
+              recorder:profiles!recorded_by(full_name)
+            `)
+            .order('date', { ascending: false })
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(contributions.length, contributions.length + pageSize - 1);
 
-        if (error) {
-          console.error('loadContribs:', error);
-          document.getElementById('sf-loading').style.display = 'none';
-          document.getElementById('sf-empty-text').textContent = 'Error loading contributions. Please refresh.';
-          document.getElementById('sf-empty').style.display = 'block';
-          return;
+          if (error) {
+            console.error('loadContribs:', error);
+            document.getElementById('sf-loading').style.display = 'none';
+            document.getElementById('sf-empty-text').textContent = 'Error loading contributions. Please refresh.';
+            document.getElementById('sf-empty').style.display = 'block';
+            return;
+          }
+
+          contributions.push(...data);
+          if (data.length < pageSize) break;
         }
 
-        allContribs = data || [];
+        allContribs = contributions;
         updateStats(allContribs);
         renderTable();
       }
