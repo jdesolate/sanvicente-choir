@@ -77,6 +77,21 @@
         #save, .singer .att-toggle { width: 100%; }
         .singer button { flex: 1; }
       }
+      #members.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100px,31%),1fr)); gap:8px; }
+      .grid .part { grid-column:1/-1; margin-bottom:0; }
+      .tile {
+        display:flex; flex-direction:column; align-items:center; gap:5px;
+        padding:12px 4px; border:1px solid var(--gold-dim); border-radius:12px;
+        background:var(--surface); color:var(--ivory); font:inherit; cursor:pointer;
+        overflow-wrap:anywhere; touch-action:manipulation;
+      }
+      .tile[aria-pressed=true] { background:#18533c; color:white; border-color:#56b98b; }
+      #members:not(.grid) .tile { width:100%; flex-direction:row; justify-content:space-between; margin:6px 0; padding:12px; }
+      .tile:disabled { opacity:.65; cursor:default; }
+      .face { position:relative; display:grid; place-items:center; width:52px; height:52px;
+        border-radius:50%; background:var(--gold-faint); border:1px solid var(--gold-dim); }
+      .face img { position:absolute; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+      #dock { z-index:1; }
     </style>
   </head>
   <body class="portal-body">
@@ -190,6 +205,11 @@
                 <input type="search" id="name" placeholder="Find a member" aria-label="Find a member">
                 <select id="voice" aria-label="Voice part"></select>
               </div>
+              <div class="tools" id="modes" hidden>
+                <button id="quick">Quick</button>
+                <button id="list">List</button>
+                <button id="remaining">Unmarked only</button>
+              </div>
               <div class="tools" id="actions">
                 <button id="all">Mark all present</button>
                 <button id="reset">Reset changes</button>
@@ -217,12 +237,15 @@
       import { initPortalHeader } from '../../js/header.js';
       import { initNotificationBell } from '../../js/notifications.js';
       import { supabase } from '../../js/supabase-client.js';
-      import { hidePageLoader, formatDate, escHtml, initThemeToggle } from '../../js/utils.js';
+      import { hidePageLoader, gdriveImgUrl, formatDate, escHtml, initThemeToggle } from '../../js/utils.js';
       initThemeToggle();
 
       // ── Auth guard ─────────────────────────────────────────────
       const profile = await requireRole('secretary');
-      if (!profile) throw new Error('redirecting');
+      if (!profile || !['secretary','officer','admin','super_admin'].includes(profile.role)) {
+        location.replace('/pages/members/dashboard.html');
+        throw new Error('redirecting');
+      }
 
       initPortalHeader(profile, handleSignOut);
       initNotificationBell(profile.id);
@@ -247,7 +270,7 @@
 
       // ── Sign out ───────────────────────────────────────────────
       async function handleSignOut() {
-        try { await signOut(); } catch (_) {}
+        try { await signOut(); } catch {}
         window.location.href = '/index.html';
       }
       document.getElementById('sidebar-logout').addEventListener('click', handleSignOut);
@@ -275,7 +298,7 @@
       let opener;
       let request = 0;
       const changed = () => members.filter(m => m.status !== m.original);
-      const dirty = () => saving || members.some(m => m.status !== (m.original || 'absent'));
+      const dirty = () => saving || (draft ? pending.size > 0 : members.some(m => m.status !== (m.original || 'absent')));
 
       async function loadEvents() {
         $('events').textContent = 'Loading events…';
@@ -352,6 +375,8 @@
 
       async function openEvent(event, row) {
         const current = ++request;
+        syncing = saving = ready = storageFailed = $('sheet').inert = false;
+        notice = 'Connecting…';
         opener = row;
         selected = event;
         members = [];
@@ -362,7 +387,7 @@
         $('title').focus();
         $('hint').textContent = 'Loading attendance…';
         const result = await supabase.from('attendance')
-          .select('member_id,status,member:profiles!member_id(full_name,voice_part)')
+          .select('member_id,status,member:profiles!member_id(full_name,voice_part,profile_photo_url)')
           .eq('event_id', event.id);
         if (current !== request) return;
         if (result.error) {
@@ -375,14 +400,14 @@
         // An approved excuse can exist before the first roll call.
         if (!saved && !historyMode) {
           const profiles = await supabase.from('profiles')
-            .select('id,full_name,voice_part,role').in('status', ['active', 'associate']);
+            .select('id,full_name,voice_part,role,profile_photo_url').in('status', ['active', 'associate']);
           if (current !== request) return;
           if (profiles.error) {
             $('hint').textContent = 'Could not load the roster. Return to events and try again.';
             return;
           }
           for (const m of profiles.data) {
-            if (!meeting || officers.includes(m.role)) roster.set(m.id, { ...m, status: 'absent' });
+            if (!meeting || officers.includes(m.role)) roster.set(m.id, { ...m, status: 'unmarked' });
           }
         }
         for (const r of result.data) {
@@ -399,28 +424,61 @@
         for (const part of new Set(members.map(m => m.part))) $('voice').add(new Option(part, part));
         $('name').value = '';
         $('sheet').hidden = false;
-        setEditing(!saved && !historyMode);
+        draft = !saved && !historyMode;
+        quick = draft;
+        remaining = false;
+        pending.clear();
+        key = 'svc-roll:' + profile.id + ':' + event.id;
+        const missed = [];
+        try {
+          const cache = JSON.parse(localStorage.getItem(key) || '{}');
+          for (const m of members) {
+            if (typeof cache[m.id] !== 'boolean') continue;
+            if (draft && !m.original) queue(m, cache[m.id]);
+            else if (saved && cache[m.id] !== (m.status === 'present')) missed.push(m.name);
+          }
+          if (saved) localStorage.removeItem(key);
+        } catch { storageFailed = true; }
+        if (draft) sync();
+        setEditing(draft);
+        if (missed.length) $('feedback').textContent = 'Already finalized. Review unsynced changes for ' + missed.join(', ');
       }
 
       function setEditing(value) {
         editing = value;
+        $('modes').hidden = !draft;
+        $('reset').hidden = draft;
+        $('save').textContent = draft ? 'Finalize attendance' : 'Save attendance';
         $('edit').hidden = editing || members.every(m => m.status === 'excused');
         $('actions').hidden = $('save').hidden = !editing;
-        $('hint').textContent = !editing ? 'Recorded attendance · View only' :
-          members.some(m => !m.original)
-            ? (selected.event_category === 'meeting' ? 'Officers only. ' : '') + 'Unmarked members start as absent. Save the full roster when finished.'
-            : 'Editing recorded members only. Excused absences are locked.';
+        $('hint').textContent = draft ? 'Tap to check in or undo. Finalizing marks unmarked members absent.' : !editing ? 'Recorded attendance · View only' :
+          'Editing recorded members only. Excused absences are locked.';
         renderMembers();
       }
 
       function renderMembers() {
         const query = $('name').value.trim().toLowerCase();
         const part = $('voice').value;
+        $('members').classList.toggle('grid', quick);
+        $('quick').setAttribute('aria-pressed', quick);
+        $('list').setAttribute('aria-pressed', !quick);
+        $('remaining').setAttribute('aria-pressed', remaining);
         let group;
         $('members').innerHTML = members.map((m, index) => {
+          if (remaining && m.status !== 'unmarked') return '';
           if ((part && part !== m.part) || !m.name.toLowerCase().includes(query)) return '';
           const heading = group === m.part ? '' : `<h4 class="part">${escHtml(m.part)}</h4>`;
           group = m.part;
+          if (draft) {
+            const photo = gdriveImgUrl(m.profile_photo_url);
+            const initials = m.name.split(/\s+/).slice(0,2).map(word => word[0]).join('');
+            const face = quick ? '<span class="face">' + escHtml(initials) +
+              (photo ? '<img alt="" referrerpolicy="no-referrer" src="' + escHtml(photo) + '">' : '') + '</span>' : '';
+            const present = m.status === 'present';
+            return heading + '<button class="tile" data-index="' + index + '" aria-pressed="' + present + '"' +
+              (m.status === 'excused' ? ' disabled' : '') + '>' + face + '<strong>' + escHtml(m.name) +
+              '</strong><small>' + (present ? '✓ Present' : cap(m.status)) + '</small></button>';
+          }
           const controls = !editing || m.status === 'excused' ? cap(m.status) : `
             <div class="att-toggle" role="group" aria-label="${escHtml(m.name)}">
               ${['present', 'absent'].map(status => `
@@ -429,13 +487,18 @@
             </div>`;
           return `${heading}<div class="singer"><strong>${escHtml(m.name)}</strong>${controls}</div>`;
         }).join('') || 'No matching members.';
-        $('all').disabled = !!part || !!query;
+        $('all').disabled = !!part || !!query || remaining;
         updateCounts();
       }
 
       function updateCounts() {
-        $('counts').textContent = ['present', 'absent', 'excused'].map(status =>
+        $('counts').textContent = ['present', draft ? 'unmarked' : 'absent', 'excused'].map(status =>
           members.filter(m => m.status === status).length + ' ' + status).join(' · ');
+        if (draft) {
+          $('feedback').textContent = notice || (pending.size ? 'Saving…' : 'Draft saved');
+          $('save').disabled = syncing || !!pending.size || !ready || !navigator.onLine;
+          return;
+        }
         const count = changed().length;
         $('feedback').textContent = count ? count + (members.some(m => !m.original) ? ' to record' : ' unsaved') : '';
         $('save').disabled = !count || saving;
@@ -446,6 +509,7 @@
       $('members').onclick = e => {
         const button = e.target.closest('button');
         if (!button || saving) return;
+        if (draft) return mark([members[button.dataset.index]], button.getAttribute('aria-pressed') !== 'true');
         members[button.dataset.index].status = button.dataset.status;
         for (const option of button.parentElement.children) {
           option.setAttribute('aria-pressed', String(option === button));
@@ -455,6 +519,10 @@
       };
       $('all').onclick = () => {
         if (saving) return;
+        if (draft) {
+          if (confirm('Mark all unmarked members present?')) mark(members.filter(m => m.status === 'unmarked'), true);
+          return;
+        }
         for (const m of members) if (m.status !== 'excused') m.status = 'present';
         renderMembers();
       };
@@ -464,7 +532,12 @@
         renderMembers();
       };
       $('back').onclick = () => {
+        if (draft && pending.size) {
+          $('feedback').textContent = 'Wait for pending changes to sync before leaving.';
+          return;
+        }
         if (saving || (dirty() && !confirm('Leave without saving attendance?'))) return;
+        draft = quick = remaining = false;
         request++;
         selected = null;
         members = [];
@@ -480,6 +553,10 @@
 
       $('save').onclick = async () => {
         if (saving || !editing) return;
+        if (draft) {
+          if (confirm('Finalize this roll? Unmarked members will be absent. Make sure other phones have synced.')) sync(true);
+          return;
+        }
         saving = true;
         $('sheet').inert = true;
         $('feedback').textContent = 'Saving…';
@@ -487,14 +564,6 @@
         const stamp = { marked_by: profile.id, marked_at: new Date().toISOString() };
         try {
           // Never replace an excuse approved while the roster was open.
-          const fresh = changes.filter(m => !m.original);
-          if (fresh.length) {
-            const rows = fresh.map(m => ({
-              ...stamp, member_id: m.id, event_id: selected.id, status: m.status
-            }));
-            const { error } = await supabase.from('attendance').insert(rows);
-            if (error) throw error;
-          }
           for (const status of ['present', 'absent']) {
             const ids = changes.filter(m => m.original && m.status === status).map(m => m.id);
             if (!ids.length) continue;
@@ -517,6 +586,103 @@
           saving = false;
         }
       };
+
+      let draft = false, quick = false, remaining = false;
+      let ready = false, syncing = false, storageFailed = false;
+      let key, notice;
+      const pending = new Map();
+      $('quick').onclick = $('list').onclick = e => {
+        quick = e.target.id === 'quick';
+        renderMembers();
+      };
+      $('remaining').onclick = () => {
+        remaining = !remaining;
+        renderMembers();
+      };
+      $('members').addEventListener('error', e => {
+        if (e.target.tagName === 'IMG') e.target.remove();
+      }, true);
+
+      function queue(m, present) {
+        pending.set(m.id, present);
+        m.status = present ? 'present' : 'unmarked';
+      }
+
+      function persist() {
+        try {
+          if (pending.size) localStorage.setItem(key, JSON.stringify(Object.fromEntries(pending)));
+          else localStorage.removeItem(key);
+          storageFailed = false;
+        } catch { storageFailed = true; }
+      }
+
+      function mark(rows, present) {
+        for (const m of rows) if (m.status !== 'excused') queue(m, present);
+        persist();
+        notice = storageFailed ? 'Keep this tab open until synced.' : '';
+        renderMembers();
+        sync();
+      }
+
+      async function sync(finish = false) {
+        if (!draft || syncing) return;
+        const current = request;
+        const batch = [...pending];
+        syncing = true;
+        saving = finish;
+        $('sheet').inert = finish;
+        updateCounts();
+        let retry = false;
+        try {
+          if (!navigator.onLine) throw new Error();
+          const { data, error } = await supabase.rpc('sync_roll', {
+            p_event: selected.id,
+            p_add: batch.filter(([, value]) => value).map(([id]) => id),
+            p_remove: batch.filter(([, value]) => !value).map(([id]) => id),
+            p_finish: finish ? members.filter(m => m.status === 'present').map(m => m.id) : null
+          });
+          if (current !== request) return;
+          if (error || !data) throw error;
+          if (data.closed || data.finished) {
+            const missed = members.filter(m => pending.has(m.id)).map(m => m.name);
+            pending.clear();
+            persist();
+            draft = quick = remaining = false;
+            selected.saved = selected.recorded = true;
+            renderEvents();
+            await openEvent(selected, selected.button);
+            if (missed.length) $('feedback').textContent = 'Already finalized. Review unsynced changes for ' + missed.join(', ');
+            return;
+          }
+          ready = true;
+          for (const [id, value] of batch) if (pending.get(id) === value) pending.delete(id);
+          let redraw = false;
+          for (const m of members) {
+            const status = data.excused.includes(m.id) ? 'excused' :
+              (pending.get(m.id) ?? data.present.includes(m.id)) ? 'present' : 'unmarked';
+            if (status !== m.status) redraw = true;
+            m.status = status;
+          }
+          persist();
+          notice = data.changed ? 'Attendance changed. Review before finalizing.' : '';
+          if (redraw) renderMembers();
+          retry = pending.size > 0;
+        } catch {
+          ready = false;
+          notice = storageFailed ? 'Unsynced. Keep this tab open.' :
+            (navigator.onLine ? 'Sync failed. Retrying.' : 'Offline.') + ' ' + pending.size + ' pending';
+        } finally {
+          if (current === request) {
+            syncing = saving = $('sheet').inert = false;
+            updateCounts();
+            if (retry) sync();
+          }
+        }
+      }
+
+      window.addEventListener('online', () => sync());
+      window.addEventListener('offline', () => sync());
+      setInterval(() => { if (!document.hidden) sync(); }, 5000);
 
       hidePageLoader();
       await loadEvents();
