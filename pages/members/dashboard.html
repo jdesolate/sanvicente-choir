@@ -369,6 +369,8 @@
             </div>
           </div>
 
+          <section id="certificates" class="card" hidden style="margin-bottom:var(--space-6)"></section>
+
           <!-- Monthly "With Gratitude" Assembly Pubmat Banner -->
           <div class="gratitude-card" id="hall-of-fame-card" style="display:none">
             <div class="gratitude-brand">San Vicente Choir</div>
@@ -554,6 +556,7 @@
       // ── Populate UI ─────────────────────────────────────────
       document.getElementById('dashboard-content').style.display = 'block';
       document.getElementById('welcome-heading').textContent = `Welcome, ${profile.full_name}`;
+      import('../../js/certificates.js').then(module => module.initCertificates(supabase, profile));
 
       // ── Dashboard avatar ─────────────────────────────────────────
       (function renderDashAvatar(photoUrl, name) {
