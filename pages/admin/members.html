@@ -13,6 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../css/design-system.css">
+    <link rel="stylesheet" href="../../css/member-directory.css">
     <script>if(localStorage.getItem('svc-theme')==='light'){document.documentElement.className='light';}</script>
   </head>
   <body class="portal-body">
@@ -143,16 +144,36 @@
           </section>
 
           <!-- ── Section 2: All Members ── -->
-          <section aria-labelledby="members-heading">
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:var(--space-4)">
-              <h3 id="members-heading" style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:600;color:var(--ivory);letter-spacing:0.04em">
-                All Members
-              </h3>
-              <div class="search-bar" style="margin-bottom:0;width:100%;max-width:300px">
-                <input type="search" id="member-search" placeholder="Search by name…" aria-label="Search members">
-              </div>
+          <section id="directory" aria-labelledby="members-heading">
+            <div class="directory-line">
+              <h3 id="members-heading">Member directory</h3>
+              <details id="columns">
+                <summary class="btn btn-outline btn-sm">Columns ▾</summary>
+                <div id="column-options"></div>
+              </details>
             </div>
-
+            <div id="views" role="group" aria-label="Directory view"></div>
+            <div class="directory-line" id="directory-filters">
+              <input type="search" id="member-search" placeholder="Name, email or phone" aria-label="Search by name, email or phone">
+              <select id="voice-filter" aria-label="Voice part"><option value="">All voice parts</option></select>
+              <select id="status-filter" aria-label="Status"><option value="">All statuses</option></select>
+              <select id="date-filter" aria-label="Date range" hidden></select>
+              <select id="missing-filter" aria-label="Profile completeness">
+                <option value="">All profiles</option>
+                <option value="any">Incomplete profiles</option>
+                <option value="phone">Missing phone</option>
+                <option value="email">Missing email</option>
+                <option value="birthday">Missing birthday</option>
+                <option value="joined">Missing join date</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="clear-filters">Clear filters</button>
+            </div>
+            <div class="directory-line">
+              <span id="member-count" role="status"></span>
+              <select id="mobile-sort" aria-label="Sort members"></select>
+              <div id="bulk-copy"></div>
+            </div>
+            <div id="copy-status" role="status"></div>
             <div id="members-loading" class="loading-text"><div class="spinner"></div> Loading…</div>
 
             <div id="members-empty" class="empty-state" style="display:none">
@@ -162,15 +183,7 @@
 
             <div id="members-table-wrap" class="table-wrap" style="display:none">
               <table class="data-table" aria-label="All members">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Voice Part</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
+                <thead id="member-head"></thead>
                 <tbody id="members-tbody"></tbody>
               </table>
             </div>
@@ -370,6 +383,7 @@
       import { initPortalHeader } from '../../js/header.js';
       import { initNotificationBell } from '../../js/notifications.js';
       import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../js/supabase-client.js';
+      import { createDirectory } from '../../js/member-directory.js';
       import { hidePageLoader, formatDate, escHtml, initThemeToggle, gdriveImgUrl, formatRole } from '../../js/utils.js';
       initThemeToggle();
 
@@ -495,7 +509,7 @@
       }
 
       // ── Load all members ────────────────────────────────────────
-      let allMembers = [];
+      const directory = createDirectory({ cap, badgeRole, badgeStatus });
 
       async function loadMembers() {
         const loadingEl = document.getElementById('members-loading');
@@ -508,63 +522,14 @@
 
         const { data, error } = await supabase
           .from('profiles')
-          .select('id, full_name, email, voice_part, role, status, profile_photo_url, joined_choir_date')
+          .select('id, full_name, email, voice_part, role, status, profile_photo_url, joined_choir_date, contact_number, birthday')
           .neq('status', 'pending')
           .order('full_name');
 
         loadingEl.style.display = 'none';
 
-        if (error || !data) { emptyEl.style.display = 'block'; return; }
-
-        allMembers = data;
-        renderMembersTable(data);
+        directory.setMembers(error ? null : data);
       }
-
-      function renderMembersTable(data) {
-        const emptyEl = document.getElementById('members-empty');
-        const tableEl = document.getElementById('members-table-wrap');
-        const tbody   = document.getElementById('members-tbody');
-
-        if (!data.length) {
-          tableEl.style.display = 'none';
-          emptyEl.style.display = 'block';
-          return;
-        }
-
-        tableEl.style.display = 'block';
-        emptyEl.style.display = 'none';
-
-        tbody.innerHTML = data.map(m => `
-          <tr>
-            <td>
-              <div style="display:flex;align-items:center;gap:8px">
-                ${m.profile_photo_url ? `<img src="${escHtml(gdriveImgUrl(m.profile_photo_url))}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid var(--gold-dim);flex-shrink:0" onerror="this.style.display='none'">` : ''}
-                <span style="color:var(--ivory);font-weight:500">${escHtml(m.full_name)}</span>
-                ${m.email ? `<span style="display:block;font-size:var(--text-xs);color:var(--ivory-muted);margin-top:1px">${escHtml(m.email)}</span>` : ''}
-              </div>
-            </td>
-            <td>${cap(m.voice_part)}</td>
-            <td>${badgeRole(m.role)}</td>
-            <td>${badgeStatus(m.status)}</td>
-            <td><div class="actions">
-              <button class="btn btn-outline btn-sm js-view"
-                      data-id="${m.id}">View</button>
-              <button class="btn btn-outline btn-sm js-edit"
-                      data-id="${m.id}"
-                      data-name="${escHtml(m.full_name)}"
-                      data-role="${m.role}"
-                      data-status="${m.status}"
-                      data-joined="${m.joined_choir_date || ''}">Edit</button>
-            </div></td>
-          </tr>
-        `).join('');
-      }
-
-      // Search
-      document.getElementById('member-search').addEventListener('input', e => {
-        const q = e.target.value.toLowerCase();
-        renderMembersTable(allMembers.filter(m => m.full_name.toLowerCase().includes(q)));
-      });
 
       // ── Event delegation for table buttons ─────────────────────
       document.getElementById('pending-tbody').addEventListener('click', e => {
