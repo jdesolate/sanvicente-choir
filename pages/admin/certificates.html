@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Certificate Manager — San Vicente Choir</title>
+    <link rel="icon" href="../../SVC_Logo.ico">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="../../css/design-system.css">
+    <link rel="stylesheet" href="../../css/certificates.css">
+    <script>if (localStorage.getItem('svc-theme') === 'light') document.documentElement.className = 'light';</script>
+  </head>
+  <body>
+    <main class="cert-manager">
+      <a href="../members/dashboard.html">← Dashboard</a>
+      <header class="cert-bar">
+        <div>
+          <small>San Vicente Choir · 2026</small>
+          <h1>Certificate Manager</h1>
+        </div>
+        <img src="../../assets/images/officers/SVC_Logo.png" width="68" height="68" alt="">
+      </header>
+      <p id="notice" role="status">Loading certificates…</p>
+      <fieldset id="workspace" hidden>
+        <nav aria-label="Certificate management">
+          <button id="issue" aria-pressed="true">Issue certificates</button>
+          <button id="issued" aria-pressed="false">Issued certificates</button>
+        </nav>
+        <section id="wizard" class="cert-panel">
+          <ol id="steps"><li>Template</li><li>Recipients</li><li>Review</li></ol>
+          <section id="setup">
+            <h2>Choose an award</h2>
+            <label>Certificate PDF
+              <input type="file" id="source" accept="application/pdf">
+            </label>
+            <p>Choose the original SVC_Year-End_Certificates_2026.pdf. The file stays on this device.</p>
+            <label>Award<select id="award"></select></label>
+            <button class="btn btn-gold" id="prepare">Select recipients →</button>
+          </section>
+          <section id="recipients" hidden>
+            <h2 id="award-title"></h2>
+            <p id="suggestion"></p>
+            <div class="cert-bar">
+              <input type="search" id="search" placeholder="Search members" aria-label="Search members">
+              <label><input type="checkbox" id="only"> Selected only</label>
+            </div>
+            <div id="roster"></div>
+            <div class="cert-bar">
+              <button id="change">← Template</button>
+              <button class="btn btn-gold" id="review"></button>
+            </div>
+          </section>
+          <section id="proof" hidden>
+            <h2 id="proof-title"></h2>
+            <div class="cert-split">
+              <div id="queue"></div>
+              <div>
+                <label>Certificate name<input id="printed" type="text" maxlength="120"></label>
+                <img id="proof-image" alt="Personalized certificate preview">
+                <p id="replacement"></p>
+              </div>
+            </div>
+            <div class="cert-bar">
+              <button id="back">← Recipients</button>
+              <button id="single" class="btn btn-outline">Publish this one</button>
+              <button id="publish" class="btn btn-gold"></button>
+            </div>
+          </section>
+        </section>
+        <section id="archive" class="cert-panel" hidden>
+          <div class="cert-filters">
+            <input type="search" id="find" placeholder="Search by member" aria-label="Search issued certificates by member">
+            <select id="category" aria-label="Filter by award"><option value="">All awards</option></select>
+            <select id="visibility" aria-label="Filter by status">
+              <option value="">All statuses</option><option>Published</option><option>Hidden</option>
+            </select>
+          </div>
+          <p id="count" role="status"></p>
+          <div id="results"></div>
+        </section>
+      </fieldset>
+    </main>
+    <script type="module">
+      import { requireRole } from '../../js/auth.js';
+      import { supabase } from '../../js/supabase-client.js';
+      import { manage } from '../../js/certificates.js';
+
+      if (await requireRole('admin')) await manage(supabase);
+    </script>
+  </body>
+</html>

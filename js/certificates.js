@@ -100,109 +100,25 @@ async function template(file, award) {
   }
 }
 
-function picture(parent, image, award) {
-  const img = add(parent, 'img');
-  img.alt = titles[award - 1];
-  img.style.cssText = 'display:block;width:100%;max-width:850px;margin:12px auto';
+function preview(image, award) {
+  const dialog = add(document.body, 'dialog');
+  dialog.className = 'cert-view';
+  dialog.setAttribute('aria-label', titles[award - 1]);
+  const bar = add(dialog, 'div');
+  bar.className = 'cert-bar';
+  add(bar, 'strong', titles[award - 1]);
+  button(bar, 'Close ×', () => dialog.close());
+  const img = add(dialog, 'img');
   img.src = image;
+  img.alt = titles[award - 1];
+  button(dialog, 'Download PDF', () => download(image, award)).className = 'btn btn-gold';
+  dialog.onclose = () => dialog.remove();
+  dialog.showModal();
 }
 
-async function manage(panel, db) {
-  const members = await query(db.from('profiles').select('id,full_name,joined_choir_date,voice_part')
-    .in('status', ['active', 'associate']).order('full_name'));
-  panel.replaceChildren();
-  add(panel, 'p', 'Choose the original 2026 PDF on this device. Only reviewed, personalized images are uploaded when you publish.');
-  const file = add(panel, 'input');
-  file.type = 'file';
-  file.accept = 'application/pdf';
-  file.style.maxWidth = '100%';
-  const select = add(panel, 'select');
-  select.setAttribute('aria-label', 'Award');
-  select.style.cssText = 'max-width:100%;padding:8px';
-  titles.forEach((title, i) => select.add(new Option(title, String(i + 1))));
-  const review = document.createElement('div');
-  file.onchange = select.onchange = () => review.replaceChildren();
-
-  button(panel, 'Review recipients', async () => {
-    review.replaceChildren();
-    const award = Number(select.value);
-    const source = file.files[0];
-    const design = await template(source, award);
-    const issued = await query(db.from(table).select('member_id,award,published'));
-    if (source !== file.files[0] || award !== Number(select.value)) return;
-    const matches = members.filter(m => design.name && m.full_name.toLowerCase() === design.name.toLowerCase());
-    add(review, 'p', award >= 6 ? 'Suggested by joining date as of December 27, 2026. Check dates and names before publishing.'
-      : award === 5 ? 'Select Faithful Presence recipients manually.' : 'Printed recipient — ' + (design.name || 'Check the PDF'));
-    const list = add(review, 'div');
-    list.style.cssText = 'max-height:260px;overflow:auto;margin:12px 0';
-    const entries = [];
-    for (const m of members) {
-      const existing = issued.find(row => row.member_id === m.id && (row.award === award || (award >= 6 && row.award >= 6)));
-      const label = add(list, 'label');
-      label.style.cssText = 'display:block;padding:6px';
-      const box = add(label, 'input');
-      box.type = 'checkbox';
-      box.disabled = Boolean(existing?.published);
-      box.checked = !existing && (milestone(m.joined_choir_date) === award || (matches.length === 1 && matches[0] === m));
-      label.append(' ' + m.full_name + ' · ' + (m.voice_part || '—') + (award >= 6 ? ' · ' + (m.joined_choir_date || 'No date') : '') + (existing?.published ? ' · Already issued' : existing ? ' · Hidden' : ''));
-      entries.push({ box, m, existing });
-    }
-    const previews = document.createElement('div');
-    list.onchange = () => previews.replaceChildren();
-    button(review, 'Preview selected', () => {
-      previews.replaceChildren();
-      const selected = entries.filter(entry => entry.box.checked && !entry.box.disabled);
-      if (!selected.length) return add(previews, 'p', 'Choose at least one recipient.');
-      for (const { m, box, existing } of selected) {
-        const input = add(previews, 'input');
-        input.value = m.full_name;
-        input.setAttribute('aria-label', 'Certificate name for ' + m.full_name);
-        input.style.cssText = 'width:100%;padding:8px;margin-top:16px';
-        const frame = add(previews, 'div');
-        const refresh = () => {
-          frame.replaceChildren();
-          if (input.value.trim()) picture(frame, design.personalize(input.value.trim()), award);
-        };
-        input.oninput = refresh;
-        refresh();
-        const publish = button(previews, 'Publish to ' + m.full_name, async () => {
-          const image = frame.querySelector('img')?.src;
-          if (!image) throw new Error('Enter a certificate name.');
-          const prompt = existing ? 'Replace hidden ' + titles[existing.award - 1] + ' and publish ' : 'Publish ';
-          if (!confirm(prompt + titles[award - 1] + ' to ' + m.full_name + '?')) return;
-          const values = { award, image, published: true };
-          const request = existing
-            ? db.from(table).update(values).eq('member_id', m.id).eq('award', existing.award).eq('published', false)
-            : db.from(table).insert({ member_id: m.id, ...values });
-          const row = await query(request.select('member_id,award,published').single());
-          box.checked = false;
-          box.disabled = true;
-          input.disabled = true;
-          publish.replaceWith('Published to ' + m.full_name);
-          showIssued(row);
-        });
-        publish.className = 'btn btn-gold';
-      }
-    });
-    review.append(previews);
-  });
-  panel.append(review);
-  add(panel, 'h4', 'Issued certificates');
-  const lines = new Map();
-  function showIssued(row) {
-    const key = row.member_id + ':' + Math.min(row.award, 6);
-    lines.get(key)?.remove();
-    const name = members.find(m => m.id === row.member_id)?.full_name || 'Inactive member';
-    const line = add(panel, 'div', name + ' · ' + titles[row.award - 1] + ' ');
-    lines.set(key, line);
-    button(line, row.published ? 'Hide' : 'Republish', async () => {
-      if (!confirm('Change visibility for ' + name + '?')) return;
-      await query(db.from(table).update({ published: !row.published }).eq('member_id', row.member_id).eq('award', row.award).select('award').single());
-      location.reload();
-    });
-  }
-  const issued = await query(db.from(table).select('member_id,award,published'));
-  issued.forEach(showIssued);
+function loadImage(db, member, award, published) {
+  return query(db.from(table).select('image').eq('member_id', member)
+    .eq('award', award).eq('published', published).single());
 }
 
 export async function initCertificates(db, profile) {
@@ -212,27 +128,267 @@ export async function initCertificates(db, profile) {
     const rows = await query(db.from(table).select('award').eq('member_id', profile.id).eq('published', true).order('award'));
     if (!rows.length && !admin) return;
     root.hidden = false;
-    add(root, 'h3', 'My Certificates · 2026');
-    for (const { award } of rows) {
-      const line = add(root, 'div');
-      const preview = add(root, 'div');
-      button(line, titles[award - 1], async () => {
-        if (preview.childElementCount) return preview.replaceChildren();
-        const { image } = await query(db.from(table).select('image').eq('member_id', profile.id).eq('award', award).eq('published', true).single());
-        picture(preview, image, award);
-        button(preview, 'Download PDF', () => download(image, award)).className = 'btn btn-gold';
-      });
-    }
+    const header = add(root, 'div');
+    header.className = 'cert-bar';
+    const heading = add(header, 'div');
+    add(heading, 'small', 'Year-end recognition · 2026');
+    add(heading, 'h3', rows.length ? 'My Certificates' : 'Certificates');
     if (admin) {
-      const panel = document.createElement('div');
-      panel.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px';
-      button(root, 'Manage 2026 certificates', () => panel.childElementCount ? panel.replaceChildren() : manage(panel, db));
-      root.append(panel);
+      const link = add(header, 'a', 'Manage certificates →');
+      link.href = '../admin/certificates.html';
+      link.className = 'btn btn-outline';
     }
-  } catch (error) {
-    if (admin) {
-      root.hidden = false;
-      add(root, 'p', error.message);
+    if (!rows.length) return;
+    const gallery = add(root, 'div');
+    gallery.className = 'cert-gallery';
+    await Promise.all(rows.map(async ({ award }) => {
+      const item = add(gallery, 'article');
+      const thumb = button(item, 'Loading…', () => {});
+      thumb.className = 'cert-thumb';
+      thumb.setAttribute('aria-label', 'Preview ' + titles[award - 1]);
+      add(item, 'h4', titles[award - 1]);
+      async function load() {
+        thumb.disabled = true;
+        try {
+          const { image } = await loadImage(db, profile.id, award, true);
+          thumb.replaceChildren();
+          const img = add(thumb, 'img');
+          img.alt = titles[award - 1];
+          img.src = image;
+          thumb.onclick = () => preview(image, award);
+          button(item, 'Download PDF ↓', () => download(image, award));
+        } catch {
+          thumb.textContent = 'Preview unavailable · Retry';
+          thumb.onclick = load;
+        } finally {
+          thumb.disabled = false;
+        }
+      }
+      await load();
+    }));
+  } catch {
+    root.hidden = false;
+    add(root, 'p', 'Certificates could not load. Refresh to try again.');
+  }
+}
+
+export async function manage(db) {
+  const el = id => document.getElementById(id);
+  const input = id => /** @type {HTMLInputElement} */ (el(id));
+  const select = id => /** @type {HTMLSelectElement} */ (el(id));
+  const workspace = /** @type {HTMLFieldSetElement} */ (el('workspace'));
+  const columns = 'member_id,award,published';
+  const notice = el('notice');
+  const title = award => titles[award - 1];
+  const status = row => row.published ? 'Published' : 'Hidden';
+  const selected = () => entries.filter(entry => entry.checked);
+  let members, issued, design, award, current;
+  let entries = [];
+
+  async function run(action) {
+    workspace.disabled = true;
+    notice.textContent = '';
+    try {
+      await action();
+    } catch (error) {
+      notice.textContent = error.message || 'Something went wrong. Please try again.';
+      notice.scrollIntoView({ block: 'nearest' });
+    } finally {
+      workspace.disabled = false;
     }
   }
+
+  function tab(archive) {
+    el('archive').hidden = !archive;
+    el('wizard').hidden = archive;
+    el('issued').setAttribute('aria-pressed', String(archive));
+    el('issue').setAttribute('aria-pressed', String(!archive));
+    if (archive) renderArchive();
+  }
+
+  function step(index) {
+    ['setup', 'recipients', 'proof'].forEach((id, i) => {
+      el(id).hidden = i !== index;
+      el('steps').children[i].setAttribute('aria-current', i === index ? 'step' : 'false');
+    });
+    el('wizard').scrollIntoView({ block: 'nearest' });
+  }
+
+  function renderArchive() {
+    const results = el('results');
+    results.replaceChildren();
+    const search = input('find').value.trim().toLowerCase();
+    const category = Number(select('category').value);
+    const visibility = select('visibility').value;
+    for (const row of issued) {
+      const name = members.find(m => m.id === row.member_id)?.full_name || 'Inactive member';
+      if (!name.toLowerCase().includes(search) || (category && category !== row.award)
+        || (visibility && visibility !== status(row))) continue;
+      const line = add(results, 'div');
+      line.className = 'cert-row';
+      const info = add(line, 'div');
+      add(info, 'strong', name);
+      add(info, 'p', title(row.award));
+      add(line, 'span', status(row)).className = row.published ? 'cert-live' : '';
+      button(line, 'Preview', async () => {
+        const { image } = await loadImage(db, row.member_id, row.award, row.published);
+        preview(image, row.award);
+      });
+      const action = row.published ? 'Hide' : 'Republish';
+      button(line, action, () => {
+        if (!confirm(action + ' ' + title(row.award) + ' for ' + name + '?')) return;
+        return run(async () => {
+          await query(db.from(table).update({ published: !row.published }).eq('member_id', row.member_id)
+            .eq('award', row.award).eq('published', row.published).select('award').single());
+          row.published = !row.published;
+          if (entries.some(entry => entry.existing === row)) step(0);
+          renderArchive();
+          notice.textContent = name + ' · ' + status(row);
+        });
+      });
+    }
+    el('count').textContent = results.childElementCount
+      ? results.childElementCount + ' of ' + issued.length + ' certificates'
+      : issued.length ? 'No matches. Try another name or filter.' : 'No certificates issued yet.';
+  }
+
+  function roster() {
+    const list = el('roster');
+    list.replaceChildren();
+    const search = input('search').value.trim().toLowerCase();
+    for (const entry of entries) {
+      const { m, existing } = entry;
+      if (!m.full_name.toLowerCase().includes(search) || (input('only').checked && !entry.checked)) continue;
+      const label = add(list, 'label');
+      const box = add(label, 'input');
+      box.type = 'checkbox';
+      box.checked = entry.checked;
+      box.disabled = Boolean(existing?.published);
+      const info = add(label, 'div');
+      add(info, 'strong', m.full_name);
+      add(info, 'p', [m.voice_part, award >= 6 && (m.joined_choir_date || 'No joining date')].filter(Boolean).join(' · '));
+      if (existing) add(label, 'span', existing.published ? 'Issued' : 'Hidden');
+      box.onchange = () => {
+        entry.checked = box.checked;
+        if (input('only').checked) roster();
+        else updateCount();
+      };
+    }
+    if (!list.childElementCount) add(list, 'p', 'No members match these filters.');
+    updateCount();
+  }
+
+  function updateCount() {
+    const count = selected().length;
+    el('review').textContent = 'Review selected (' + count + ') →';
+    input('review').disabled = !count;
+  }
+
+  function proof(entry) {
+    current = entry;
+    const queue = el('queue');
+    queue.replaceChildren();
+    const group = selected();
+    for (const item of group) {
+      const pick = button(queue, item.m.full_name, () => proof(item));
+      pick.setAttribute('aria-pressed', String(entry === item));
+      if (entry === item) queue.scrollTop = pick.offsetTop - queue.offsetTop;
+    }
+    el('proof-title').textContent = title(award);
+    el('single').hidden = group.length === 1;
+    el('publish').textContent = 'Publish ' + group.length + (group.length === 1 ? ' certificate' : ' certificates');
+    el('replacement').textContent = entry.existing ? 'Replaces hidden ' + title(entry.existing.award) : '';
+    input('printed').value = entry.name;
+    refresh();
+  }
+
+  function refresh() {
+    current.name = input('printed').value;
+    const img = /** @type {HTMLImageElement} */ (el('proof-image'));
+    img.hidden = !current.name.trim();
+    if (!img.hidden) img.src = design.personalize(current.name.trim());
+    input('single').disabled = img.hidden;
+    input('publish').disabled = selected().some(item => !item.name.trim());
+  }
+
+  async function publish(group) {
+    const replacements = group.filter(item => item.existing).length;
+    const recipients = group.length === 1 ? group[0].m.full_name : group.length + ' selected members';
+    if (!confirm('Publish ' + title(award) + ' to ' + recipients + '?'
+      + (replacements ? ' Hidden certificates to replace — ' + replacements + '.' : ''))) return;
+    let done = 0;
+    for (const entry of group) {
+      notice.textContent = 'Publishing ' + (done + 1) + ' of ' + group.length + '…';
+      const values = { award, image: design.personalize(entry.name.trim()), published: true };
+      const { existing, m } = entry;
+      const request = existing
+        ? db.from(table).update(values).eq('member_id', m.id).eq('award', existing.award).eq('published', false)
+        : db.from(table).insert({ member_id: m.id, ...values });
+      try {
+        const row = await query(request.select(columns).single());
+        if (existing) issued.splice(issued.indexOf(existing), 1);
+        issued.unshift(row);
+        entry.existing = row;
+        entry.checked = false;
+        done++;
+      } catch {
+        roster();
+        proof(entry);
+        throw new Error(done + ' published. Check issued certificates for ' + m.full_name + ' before retrying. Remaining recipients are selected.');
+      }
+    }
+    notice.textContent = done === 1 ? 'Published to ' + recipients + '.' : 'Published ' + done + ' certificates.';
+    if (selected().length) {
+      roster();
+      proof(selected()[0]);
+      return;
+    }
+    input('find').value = select('category').value = select('visibility').value = '';
+    step(0);
+    tab(true);
+  }
+
+  await run(async () => {
+    notice.textContent = 'Loading certificates…';
+    [members, issued] = await Promise.all([
+      query(db.from('profiles').select('id,full_name,joined_choir_date,voice_part')
+        .in('status', ['active', 'associate']).order('full_name')),
+      query(db.from(table).select(columns)),
+    ]);
+    titles.forEach((text, index) => {
+      for (const id of ['award', 'category']) select(id).add(new Option(text, String(index + 1)));
+    });
+    el('issue').onclick = () => tab(false);
+    el('issued').onclick = () => tab(true);
+    for (const id of ['find', 'category', 'visibility']) el(id).oninput = renderArchive;
+    input('search').oninput = input('only').onchange = roster;
+    el('prepare').onclick = () => run(async () => {
+      award = Number(select('award').value);
+      notice.textContent = 'Preparing template…';
+      design = await template(input('source').files[0], award);
+      const matches = members.filter(m => design.name && m.full_name.toLowerCase() === design.name.toLowerCase());
+      entries = members.map(m => {
+        const existing = issued.find(row => row.member_id === m.id && (row.award === award || (award >= 6 && row.award >= 6)));
+        const checked = !existing && (milestone(m.joined_choir_date) === award || (matches.length === 1 && matches[0] === m));
+        return { m, existing, checked, name: m.full_name };
+      });
+      el('award-title').textContent = title(award);
+      el('suggestion').textContent = award >= 6 ? 'Suggested by joining date as of December 27, 2026.'
+        : award === 5 ? 'Select Faithful Presence recipients manually.' : 'Printed recipient — ' + (design.name || 'Check the PDF');
+      input('search').value = '';
+      input('only').checked = false;
+      notice.textContent = '';
+      roster();
+      step(1);
+    });
+    el('change').onclick = () => step(0);
+    el('review').onclick = () => { proof(selected()[0]); step(2); };
+    el('back').onclick = () => { roster(); step(1); };
+    input('printed').oninput = refresh;
+    el('single').onclick = () => run(() => publish([current]));
+    el('publish').onclick = () => run(() => publish(selected()));
+    notice.textContent = '';
+    workspace.hidden = false;
+    step(0);
+  });
 }
