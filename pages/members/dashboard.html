@@ -424,8 +424,40 @@
             </div>
           </div>
 
+          <div hidden id="rosary-spotlight">
+            <div class="card" style="--gold:#c9a86a;--ivory:#f5f2eb;--ivory-dim:#d5d0c6;--gold-faint:#c9a86a14;--gold-dim:#c9a86a55;margin-bottom:var(--space-6);background:linear-gradient(135deg,rgba(30,26,20,0.85),rgba(22,22,25,0.95));border:1px solid rgba(201,168,106,0.35);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+              <div style="display:flex;align-items:center;gap:16px">
+                <div style="font-size:36px;filter:drop-shadow(0 0 8px rgba(201,168,106,0.4))">📿</div>
+                <div>
+                  <div style="display:inline-flex;align-items:center;gap:6px;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;color:var(--gold);background:var(--gold-faint);border:1px solid var(--gold-dim);padding:2px 8px;border-radius:4px;margin-bottom:6px">
+                    Seasonal Spotlight · Holy Rosary Month
+                  </div>
+                  <h3 style="font-family:var(--font-display);font-size:1.15rem;color:var(--ivory);margin:0 0 4px">
+                    Holy Rosary Leader &amp; Response Guide
+                  </h3>
+                  <p style="font-size:0.875rem;color:var(--ivory-dim);margin:0">
+                    Interactive step-by-step bead tracker and full-text prayer guide (English &amp; Cebuano) for home visits and block rosary.
+                  </p>
+                </div>
+              </div>
+              <a href="../../rosary.html" class="btn btn-gold" style="white-space:nowrap;padding:10px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px">
+                Open Rosary Guide <span>→</span>
+              </a>
+            </div>
+          </div>
+          <script>document.getElementById("rosary-spotlight").hidden = new Date().getMonth() !== 9;</script>
+
           <!-- Quick-action cards -->
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:var(--space-6)">
+            <a href="../../rosary.html" class="card" style="text-decoration:none;display:flex;flex-direction:column;gap:8px;border-color:rgba(201,168,106,0.35)">
+              <div style="font-size:28px;opacity:0.9">📿</div>
+              <div style="font-family:var(--font-display);font-size:var(--text-sm);font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold)">
+                Rosary Guide
+              </div>
+              <div style="font-size:var(--text-sm);color:var(--ivory-muted)">
+                Interactive guide for leaders and responses (English &amp; Bisaya)
+              </div>
+            </a>
             <a href="attendance.html" class="card" style="text-decoration:none;display:flex;flex-direction:column;gap:8px">
               <div style="font-size:28px;opacity:0.7">✓</div>
               <div style="font-family:var(--font-display);font-size:var(--text-sm);font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--ivory)">

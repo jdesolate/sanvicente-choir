@@ -853,6 +853,28 @@
         <button data-min-role="member" onclick="showPage('commitments', this)">
           <span class="nav-emoji">🌟</span> Our Commitments 2026–2027
         </button>
+        <hr class="nav-divider" />
+        <div class="nav-label" style="color:var(--gold)">Prayer Resources</div>
+        <a
+          href="rosary.html"
+          style="
+            display: flex;
+            padding: 0 20px;
+            min-height: 44px;
+            align-items: center;
+            gap: 10px;
+            color: var(--gold);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-left: 2px solid var(--gold);
+            background: var(--gold-faint);
+            transition: all 0.18s;
+            width: 100%;
+          "
+        >
+          <span style="font-size: 16px;">📿</span> Rosary Guide
+        </a>
         <!-- Member portal links: shown for logged-in members -->
         <hr class="nav-divider" id="portal-nav-divider" style="display: none" />
         <div class="nav-label" id="portal-nav-label" style="display: none">
@@ -1040,8 +1062,42 @@
             </p>
           </div>
 
+          <div hidden id="rosary-spotlight">
+            <div style="--gold:#c9a86a;--ivory:#f5f2eb;--ivory-dim:#d5d0c6;--gold-faint:#c9a86a14;--gold-dim:#c9a86a55;margin-bottom:28px;background:linear-gradient(135deg,rgba(30,26,20,0.92),rgba(22,22,25,0.96));border:1px solid rgba(201,168,106,0.35);border-radius:8px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;box-shadow:0 4px 16px rgba(0,0,0,0.3)">
+              <div style="display:flex;align-items:center;gap:16px">
+                <div style="font-size:38px;filter:drop-shadow(0 0 8px rgba(201,168,106,0.4))">📿</div>
+                <div>
+                  <div style="display:inline-flex;align-items:center;gap:6px;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;color:var(--gold);background:var(--gold-faint);border:1px solid var(--gold-dim);padding:2px 8px;border-radius:3px;margin-bottom:6px">
+                    Seasonal Liturgical Resource · October Holy Rosary
+                  </div>
+                  <h3 style="font-family:'Cinzel',serif;font-size:1.15rem;color:var(--ivory);margin:0 0 4px">
+                    Holy Rosary Leader &amp; Response Guide
+                  </h3>
+                  <p style="font-size:0.875rem;color:var(--ivory-dim);margin:0">
+                    Interactive bead stepper and bilingual text guide (English &amp; Cebuano) for rosary leaders, home visits, and chapel block rosary.
+                  </p>
+                </div>
+              </div>
+              <a href="rosary.html" style="font-family:'Cinzel',serif;font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#0a0a0a;background:var(--gold);padding:10px 20px;border-radius:4px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all 0.2s">
+                Open Rosary Guide <span>→</span>
+              </a>
+            </div>
+          </div>
+          <script>document.getElementById("rosary-spotlight").hidden = new Date().getMonth() !== 9;</script>
+
           <div class="section-heading">📂 Official Documents</div>
           <div class="doc-grid">
+            <a
+              class="doc-card"
+              href="rosary.html"
+              style="text-decoration:none;border-color:rgba(201,168,106,0.4)"
+            >
+              <div class="card-emoji">📿</div>
+              <div class="card-title" style="color:var(--gold)">Holy Rosary Guide</div>
+              <div class="card-desc">
+                Interactive step-by-step bead tracker and full-text prayer guide for leaders and responses in English and Cebuano.
+              </div>
+            </a>
             <div
               class="doc-card"
               onclick="

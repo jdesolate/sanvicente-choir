@@ -1486,6 +1486,7 @@
           <span class="brand-name">San Vicente Choir</span>
         </a>
         <div class="nav-right">
+          <a class="btn-members" href="rosary.html" style="border-color:var(--gold);color:var(--gold)" title="Holy Rosary Guide">📿 Rosary</a>
           <a class="btn-members" id="nav-portal-link" href="pages/login.html"
             >Member Login</a
           >
@@ -1525,6 +1526,8 @@
         <a href="#sponsor">Sponsor</a>
         <a href="#contact">Contact</a>
         <div class="nav-overlay-divider"></div>
+        <a href="rosary.html" style="color:var(--gold)">📿 Holy Rosary Guide</a>
+        <div class="nav-overlay-divider"></div>
         <a
           id="nav-overlay-portal-link"
           class="btn-members-overlay"
@@ -1559,6 +1562,31 @@
           <div class="scroll-hint-line"></div>
         </div>
       </section>
+
+      <div hidden id="rosary-spotlight">
+        <section style="--gold:#c9a86a;--ivory:#f5f2eb;--ivory-dim:#d5d0c6;--gold-faint:#c9a86a14;--gold-dim:#c9a86a55;background:linear-gradient(180deg,#0a0a0a,rgba(28,24,18,0.95),#0a0a0a);border-top:1px solid rgba(201,168,106,0.25);border-bottom:1px solid rgba(201,168,106,0.25);padding:24px 0">
+          <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px">
+            <div style="display:flex;align-items:center;gap:16px">
+              <div style="font-size:36px;filter:drop-shadow(0 0 10px rgba(201,168,106,0.5))">📿</div>
+              <div>
+                <div style="font-family:'Inter',sans-serif;font-size:0.7rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:4px">
+                  October · Holy Rosary Month
+                </div>
+                <div style="font-family:'Cinzel',serif;font-size:1.15rem;color:var(--ivory);font-weight:600;letter-spacing:0.04em">
+                  Interactive Rosary Leader &amp; Response Guide
+                </div>
+                <div style="font-size:0.85rem;color:var(--ivory-dim);margin-top:2px">
+                  Step-by-step bead tracker &amp; bilingual text view (English &amp; Cebuano) for chapel home visits and block rosary.
+                </div>
+              </div>
+            </div>
+            <a href="rosary.html" class="btn btn-gold" style="padding:10px 22px;font-size:0.72rem;letter-spacing:0.14em">
+              Open Rosary Guide <span>→</span>
+            </a>
+          </div>
+        </section>
+      </div>
+      <script>document.getElementById("rosary-spotlight").hidden = new Date().getMonth() !== 9;</script>
 
       <!-- ══════════ OUR STORY ══════════ -->
       <section class="block" id="story">

@@ -1,0 +1,3009 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Holy Rosary Guide & Interactive Diagram · San Vicente Choir</title>
+  <meta name="description" content="Interactive guide for Holy Rosary leaders and responses with labeled visual rosary diagrams in English and Cebuano. Optimized for mobile and dim chapels.">
+  <link rel="icon" href="SVC_Logo.ico">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="stylesheet" href="css/design-system.css">
+
+  <!-- Preconnect and Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── BASE & PAGE SPECIFIC STYLES ── */
+    :root {
+      --rosary-gold: #c9a86a;
+      --rosary-gold-glow: rgba(201, 168, 106, 0.45);
+      --rosary-gold-dim: rgba(201, 168, 106, 0.16);
+      --rosary-card-bg: #141416;
+      --rosary-card-border: rgba(201, 168, 106, 0.22);
+      --rosary-blue-badge: #4aabcc;
+      --leader-color: #ffd175;
+      --response-color: #e4e0d7;
+      --font-scale: 1;
+    }
+
+    body {
+      background-color: var(--black, #0a0a0a);
+      color: var(--ivory, #f5f2eb);
+      font-family: var(--font-ui, 'Inter', sans-serif);
+      margin: 0;
+      padding-bottom: 90px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── STICKY TOP APP BAR ── */
+    .rosary-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 12, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rosary-card-border);
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ivory);
+    }
+
+    .brand-icon {
+      font-size: 1.4rem;
+      filter: drop-shadow(0 0 6px rgba(201, 168, 106, 0.4));
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display, 'Cinzel', serif);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin: 0;
+      color: var(--rosary-gold);
+      text-transform: uppercase;
+    }
+
+    .brand-text p {
+      font-size: 0.72rem;
+      color: var(--ivory-dim, rgba(245,242,235,0.6));
+      margin: 0;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: var(--charcoal, #161616);
+      border: 1px solid var(--rosary-card-border);
+      color: var(--ivory);
+      font-family: var(--font-ui, sans-serif);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover, .ctrl-btn:focus-visible {
+      border-color: var(--rosary-gold);
+      color: var(--rosary-gold);
+    }
+
+    .ctrl-btn.active {
+      background: var(--rosary-gold);
+      color: #0a0a0a;
+      border-color: var(--rosary-gold);
+      font-weight: 600;
+    }
+
+    /* Second row: Mode toggle & utilities */
+    .header-sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      background: rgba(22, 22, 24, 0.85);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(201, 168, 106, 0.18);
+    }
+
+    .mode-pill {
+      background: none;
+      border: none;
+      color: var(--ivory-dim);
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-pill.active {
+      background: var(--rosary-gold);
+      color: #0a0a0a;
+      font-weight: 600;
+    }
+
+    .aux-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── MAIN CONTAINER ── */
+    .rosary-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    /* ── SEASON SPOTLIGHT & MYSTERY SELECTOR BANNER ── */
+    .mystery-hero-card {
+      background: linear-gradient(135deg, rgba(22,22,26,0.95), rgba(30,26,20,0.92));
+      border: 1px solid var(--rosary-card-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      position: relative;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .mystery-day-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--rosary-gold);
+      background: var(--rosary-gold-dim);
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .mystery-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .current-mystery-name {
+      font-family: var(--font-display, 'Cinzel', serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ivory);
+      margin: 0;
+      letter-spacing: 0.04em;
+    }
+
+    .mystery-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mystery-select {
+      background: var(--charcoal, #161616);
+      border: 1px solid var(--rosary-card-border);
+      color: var(--ivory);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 6px;
+      outline: none;
+      flex: 1;
+      max-width: 100%;
+      cursor: pointer;
+    }
+
+    .mystery-select:focus {
+      border-color: var(--rosary-gold);
+    }
+
+    /* ── ROLE FILTER BAR ── */
+    .role-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(22, 22, 25, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+
+    .role-filter-label {
+      color: var(--ivory-dim);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .role-buttons {
+      display: flex;
+      gap: 4px;
+    }
+
+    .role-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ivory-dim);
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .role-btn.active {
+      background: rgba(201, 168, 106, 0.16);
+      border-color: var(--rosary-gold);
+      color: var(--rosary-gold);
+      font-weight: 600;
+    }
+
+    /* ── STEP-BY-STEP BEAD GUIDE VIEW ── */
+    #bead-view {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step-progress-card {
+      background: var(--rosary-card-bg);
+      border: 1px solid var(--rosary-card-border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+
+    .decade-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .decade-badge {
+      font-family: var(--font-display, 'Cinzel', serif);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--rosary-gold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .step-counter {
+      font-size: 0.75rem;
+      color: var(--ivory-dim);
+    }
+
+    /* Mini Visual Rosary Toggle Button in Step Mode */
+    .mini-diagram-toggle-btn {
+      background: rgba(201, 168, 106, 0.1);
+      border: 1px solid var(--rosary-card-border);
+      color: var(--rosary-gold);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 12px;
+      transition: all 0.18s ease;
+    }
+
+    .mini-diagram-toggle-btn:hover {
+      background: rgba(201, 168, 106, 0.18);
+    }
+
+    /* Bead dots progress track */
+    .bead-dots-track {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 10px 4px;
+      margin-bottom: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      overflow-x: auto;
+    }
+
+    .bead-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: var(--ivory-dim);
+      font-weight: 600;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .bead-dot.completed {
+      background: rgba(201, 168, 106, 0.35);
+      border-color: var(--rosary-gold);
+      color: #fff;
+    }
+
+    .bead-dot.current {
+      background: var(--rosary-gold);
+      border-color: #fff;
+      color: #0a0a0a;
+      transform: scale(1.22);
+      box-shadow: 0 0 10px var(--rosary-gold-glow);
+    }
+
+    /* Current Prayer Card */
+    .prayer-card {
+      background: #111114;
+      border: 1px solid var(--rosary-card-border);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .prayer-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(201, 168, 106, 0.15);
+      padding-bottom: 10px;
+    }
+
+    .prayer-name {
+      font-family: var(--font-display, 'Cinzel', serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--rosary-gold);
+      margin: 0;
+    }
+
+    .prayer-context-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      color: var(--ivory-dim);
+    }
+
+    /* Leader / Response prayer lines */
+    .prayer-body {
+      font-size: calc(1rem * var(--font-scale));
+      line-height: 1.7;
+    }
+
+    .line-block {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      transition: opacity 0.2s, background 0.2s;
+    }
+
+    .line-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .line-leader {
+      background: rgba(201, 168, 106, 0.08);
+      border-left: 3px solid var(--rosary-gold);
+    }
+
+    .line-response {
+      background: rgba(74, 171, 204, 0.07);
+      border-left: 3px solid var(--rosary-blue-badge);
+    }
+
+    .line-all {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--ivory-dim);
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .badge-leader {
+      background: var(--rosary-gold);
+      color: #0a0a0a;
+    }
+
+    .badge-response {
+      background: var(--rosary-blue-badge);
+      color: #0a0a0a;
+    }
+
+    .badge-all {
+      background: rgba(245, 242, 235, 0.25);
+      color: #fff;
+    }
+
+    .role-filtered-dim {
+      opacity: 0.25 !important;
+    }
+
+    .role-filtered-highlight {
+      box-shadow: 0 0 0 1px var(--rosary-gold);
+    }
+
+    .line-text {
+      color: var(--ivory);
+      font-family: var(--font-text, 'Cormorant Garamond', Georgia, serif);
+      font-size: calc(1.15rem * var(--font-scale));
+      line-height: 1.6;
+    }
+
+    /* ══════════════════════════════════════════════════
+       MODE: ROSARY DIAGRAM & GRAPHICS (NEW!)
+    ══════════════════════════════════════════════════ */
+    #diagram-view {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .diagram-card {
+      background: var(--rosary-card-bg);
+      border: 1px solid var(--rosary-card-border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+    }
+
+    .diagram-subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: rgba(22, 22, 24, 0.85);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(201, 168, 106, 0.18);
+    }
+
+    .diagram-subtab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--ivory-dim);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .diagram-subtab-btn.active {
+      background: var(--rosary-gold);
+      color: #0a0a0a;
+    }
+
+    /* SVG Interactive Rosary Diagram */
+    .rosary-svg-wrap {
+      width: 100%;
+      background: radial-gradient(circle at 50% 40%, rgba(201, 168, 106, 0.08) 0%, rgba(12, 12, 14, 0.95) 75%);
+      border: 1px solid rgba(201, 168, 106, 0.2);
+      border-radius: 12px;
+      padding: 10px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-sizing: border-box;
+      touch-action: pan-y;
+    }
+
+    .rosary-svg-canvas {
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+    }
+
+    /* SVG Elements */
+    .svg-chain {
+      stroke: rgba(201, 168, 106, 0.35);
+      stroke-width: 2.2;
+      stroke-dasharray: 3, 3;
+      fill: none;
+    }
+
+    .svg-bead {
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .svg-bead:hover {
+      filter: drop-shadow(0 0 6px var(--rosary-gold));
+      transform: scale(1.15);
+      transform-origin: center;
+    }
+
+    .svg-bead-small {
+      fill: #222228;
+      stroke: var(--rosary-gold);
+      stroke-width: 1.8;
+      r: 6.5;
+    }
+
+    .svg-bead-large {
+      fill: #322b1e;
+      stroke: #ffd175;
+      stroke-width: 2.2;
+      r: 9;
+    }
+
+    .svg-medal {
+      fill: #382f1f;
+      stroke: var(--rosary-gold);
+      stroke-width: 2.5;
+      cursor: pointer;
+    }
+
+    .svg-crucifix {
+      fill: #2a2216;
+      stroke: var(--rosary-gold);
+      stroke-width: 2;
+      cursor: pointer;
+    }
+
+    .svg-active-bead {
+      fill: #ffd175 !important;
+      stroke: #fff !important;
+      stroke-width: 3 !important;
+      filter: drop-shadow(0 0 12px #ffd175) !important;
+      animation: pulseGlow 1.8s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      from { filter: drop-shadow(0 0 6px #ffd175); }
+      to { filter: drop-shadow(0 0 14px #ffd175); }
+    }
+
+    .svg-label-bg {
+      fill: rgba(14, 14, 16, 0.88);
+      stroke: rgba(201, 168, 106, 0.4);
+      stroke-width: 1;
+      rx: 4;
+      cursor: pointer;
+    }
+
+    .svg-label-text {
+      fill: var(--ivory);
+      font-family: var(--font-ui, sans-serif);
+      font-size: 10px;
+      font-weight: 600;
+      text-anchor: middle;
+      cursor: pointer;
+    }
+
+    .svg-label-num {
+      fill: var(--rosary-gold);
+      font-weight: 700;
+    }
+
+    /* Diagram Selected Part Callout Box */
+    .part-detail-box {
+      background: linear-gradient(135deg, rgba(28,24,18,0.95), rgba(20,20,24,0.95));
+      border: 1px solid var(--rosary-gold);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .part-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .part-detail-title {
+      font-family: var(--font-display, 'Cinzel', serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--rosary-gold);
+      margin: 0;
+    }
+
+    .part-detail-desc {
+      font-size: 0.88rem;
+      color: var(--ivory);
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    .part-jump-btn {
+      background: var(--rosary-gold);
+      color: #0a0a0a;
+      border: none;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Poster Graphic View */
+    .poster-view-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .poster-img-container {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--rosary-card-border);
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+    }
+
+    .poster-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .poster-img-container:hover .poster-img {
+      transform: scale(1.02);
+    }
+
+    .poster-zoom-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(10, 10, 12, 0.85);
+      border: 1px solid var(--rosary-gold);
+      color: var(--rosary-gold);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Diagram Breakdown List */
+    .anatomy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .anatomy-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .anatomy-item:hover {
+      background: rgba(201, 168, 106, 0.1);
+      border-color: var(--rosary-gold);
+    }
+
+    .anatomy-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--rosary-gold-dim);
+      border: 1px solid var(--rosary-gold);
+      color: var(--rosary-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .anatomy-title {
+      font-family: var(--font-display, 'Cinzel', serif);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ivory);
+      margin: 0 0 4px;
+    }
+
+    .anatomy-text {
+      font-size: 0.82rem;
+      color: var(--ivory-dim);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* ── BOTTOM STICKY NAVIGATION BAR (BEAD MODE) ── */
+    .rosary-nav-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(10, 10, 12, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--rosary-card-border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+    }
+
+    .nav-btn {
+      flex: 1;
+      max-width: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-ui, sans-serif);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.16s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-prev {
+      background: var(--charcoal, #161616);
+      color: var(--ivory);
+      border: 1px solid var(--rosary-card-border);
+    }
+
+    .btn-prev:hover {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .btn-next {
+      background: var(--rosary-gold);
+      color: #0a0a0a;
+      box-shadow: 0 2px 10px rgba(201, 168, 106, 0.3);
+    }
+
+    .btn-next:hover {
+      background: var(--gold-hover, #d9b97a);
+      transform: translateY(-1px);
+    }
+
+    .btn-jump {
+      background: var(--charcoal, #161616);
+      border: 1px solid var(--rosary-card-border);
+      color: var(--rosary-gold);
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    /* ── FULL TEXT VIEW ── */
+    #text-view {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .text-section-card {
+      background: var(--rosary-card-bg);
+      border: 1px solid var(--rosary-card-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .text-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(201, 168, 106, 0.16);
+      padding-bottom: 8px;
+    }
+
+    .text-section-title {
+      font-family: var(--font-display, 'Cinzel', serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--rosary-gold);
+      margin: 0;
+    }
+
+    /* ── LITANY SPECIFIC STYLES ── */
+    .litany-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .litany-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 10px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.02);
+      font-family: var(--font-text, 'Cormorant Garamond', Georgia, serif);
+      font-size: calc(1.1rem * var(--font-scale));
+    }
+
+    .litany-invocation {
+      color: var(--ivory);
+      flex: 1;
+    }
+
+    .litany-response {
+      color: var(--rosary-blue-badge);
+      font-weight: 600;
+      text-align: right;
+      padding-left: 12px;
+    }
+
+    /* ── TOAST NOTIFICATION ── */
+    .rosary-toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1c1c20;
+      border: 1px solid var(--rosary-gold);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1000;
+      white-space: nowrap;
+    }
+
+    .rosary-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    /* ── MODALS (JUMP & POSTER LIGHTBOX) ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #161619;
+      border: 1px solid var(--rosary-card-border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .lightbox-sheet {
+      max-width: 680px;
+      background: #0e0e11;
+      padding: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display, 'Cinzel', serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--rosary-gold);
+      margin: 0;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--ivory-dim);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .jump-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      color: var(--ivory);
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.16s ease;
+    }
+
+    .jump-item:hover, .jump-item:focus {
+      background: rgba(201, 168, 106, 0.14);
+      border-color: var(--rosary-gold);
+      color: var(--rosary-gold);
+    }
+
+    /* ── QUICK ACTION FLOATING LINKS ── */
+    .quick-back-bar {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .back-link {
+      color: var(--ivory-dim);
+      text-decoration: none;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.15s;
+    }
+
+    .back-link:hover {
+      color: var(--rosary-gold);
+    }
+
+    /* Print styles */
+    @media print {
+      .rosary-header, .rosary-nav-footer, .aux-tools, .role-filter-row, .diagram-subtabs {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        padding-bottom: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════ STICKY TOP APP BAR ══════════ -->
+  <header class="rosary-header">
+    <div class="header-top">
+      <a href="index.html" class="brand-group" title="Back to San Vicente Choir">
+        <span class="brand-icon">📿</span>
+        <div class="brand-text">
+          <h1>Holy Rosary Guide</h1>
+          <p>San Vicente Choir</p>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <!-- Language Switcher: English | Bisaya (Default English) -->
+        <button id="lang-toggle-btn" class="ctrl-btn" aria-label="Toggle language between English and Cebuano">
+          <span id="lang-icon">🌐</span> <strong id="lang-label">English</strong>
+        </button>
+
+        <!-- Wake Lock Screen Keep-Awake Toggle -->
+        <button id="wake-lock-btn" class="ctrl-btn" title="Keep screen awake during prayer">
+          <span id="wake-icon">🔆</span> <span id="wake-label">Stay Awake</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Selector & Utilities Row -->
+    <div class="header-sub-bar">
+      <!-- Mode Toggle: 3 Modes (Step-by-Step, Diagram, Full Text) -->
+      <div class="mode-pills" role="tablist">
+        <button id="mode-bead-btn" class="mode-pill active" role="tab" aria-selected="true">
+          📿 Step-by-Step
+        </button>
+        <button id="mode-diagram-btn" class="mode-pill" role="tab" aria-selected="false">
+          🗺️ Diagram
+        </button>
+        <button id="mode-text-btn" class="mode-pill" role="tab" aria-selected="false">
+          📄 Full Text
+        </button>
+      </div>
+
+      <div class="aux-tools">
+        <!-- Font Size Controls (A- / A+) -->
+        <button id="font-dec-btn" class="ctrl-btn" title="Decrease font size" style="padding:5px 8px">A-</button>
+        <button id="font-inc-btn" class="ctrl-btn" title="Increase font size" style="padding:5px 8px">A+</button>
+
+        <!-- Messenger Copy Button -->
+        <button id="copy-messenger-btn" class="ctrl-btn" title="Copy full prayer text formatted for Messenger or SMS">
+          📋 <span class="hide-mobile">Copy for</span> GC
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════ MAIN CONTENT AREA ══════════ -->
+  <main class="rosary-container" id="main-content">
+
+    <!-- Quick Navigation Links -->
+    <div class="quick-back-bar">
+      <a href="pages/members/dashboard.html" class="back-link">← Member Dashboard</a>
+      <a href="documents.html" class="back-link">Documents Hub ↗</a>
+    </div>
+
+    <!-- ── MYSTERY SELECTION & SEASON HERO ── -->
+    <section class="mystery-hero-card" aria-label="Selected Rosary Mystery">
+      <div class="mystery-day-badge" id="mystery-day-tag">
+        <span>🗓️</span> <span id="day-of-week-text">Today's Mystery</span>
+      </div>
+      <div class="mystery-title-row">
+        <h2 class="current-mystery-name" id="current-mystery-heading">Joyful Mysteries</h2>
+      </div>
+
+      <div class="mystery-selector-wrap">
+        <label for="mystery-select" style="font-size:0.75rem;color:var(--ivory-dim);white-space:nowrap;">Change Mystery:</label>
+        <select id="mystery-select" class="mystery-select" aria-label="Select Rosary Mystery">
+          <option value="joyful">Joyful Mysteries (Kalipay) · Mon & Sat</option>
+          <option value="sorrowful">Sorrowful Mysteries (Kasakit) · Tue & Fri</option>
+          <option value="glorious">Glorious Mysteries (Himaya) · Wed & Sun</option>
+          <option value="luminous">Luminous Mysteries (Kahayag) · Thu</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- ── ROLE HIGHLIGHT FILTER ── -->
+    <section class="role-filter-row" aria-label="Role focus filter">
+      <div class="role-filter-label">
+        <span>🎯 Focus Role:</span>
+      </div>
+      <div class="role-buttons">
+        <button class="role-btn active" data-role-filter="all">All Parts</button>
+        <button class="role-btn" data-role-filter="leader">Leader Only</button>
+        <button class="role-btn" data-role-filter="response">Response Only</button>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         MODE 1: INTERACTIVE STEP-BY-STEP BEAD GUIDE
+    ══════════════════════════════════════════════════ -->
+    <div id="bead-view" role="tabpanel" aria-labelledby="mode-bead-btn">
+
+      <div class="step-progress-card">
+        <div class="decade-badge-row">
+          <span class="decade-badge" id="step-section-label">Opening Prayers</span>
+          <span class="step-counter" id="step-counter-label">Step 1 of 65</span>
+        </div>
+
+        <!-- Mini Visual Rosary Toggle Button -->
+        <button id="toggle-mini-diagram-btn" class="mini-diagram-toggle-btn" aria-expanded="false">
+          <span>📿 <span id="mini-diagram-btn-txt">Show Rosary Visual Tracker</span></span>
+          <span id="mini-diagram-caret">▼</span>
+        </button>
+
+        <!-- Mini Interactive SVG Rosary Canvas (Expandable) -->
+        <div id="mini-diagram-wrap" style="display:none;margin-bottom:14px;background:#0d0d10;border-radius:8px;padding:8px;border:1px solid rgba(201,168,106,0.18);">
+          <div class="rosary-svg-wrap" style="padding:4px;border:none;background:transparent;">
+            <svg id="mini-rosary-svg" class="rosary-svg-canvas" viewBox="0 0 480 620" aria-label="Visual Rosary tracker"></svg>
+          </div>
+          <div style="font-size:0.72rem;color:var(--rosary-gold);text-align:center;margin-top:6px;">
+            ✨ <span id="mini-tracker-status">Active bead illuminated on rosary</span>
+          </div>
+        </div>
+
+        <!-- 10 Bead Progress Dots for Decades -->
+        <div class="bead-dots-track" id="bead-dots-track" aria-label="Decade bead tracker">
+          <!-- Dynamically generated bead dots -->
+        </div>
+      </div>
+
+      <!-- Current Step Prayer Display Card -->
+      <article class="prayer-card" id="current-prayer-card">
+        <div class="prayer-title-bar">
+          <h3 class="prayer-name" id="prayer-display-title">Sign of the Cross</h3>
+          <span class="prayer-context-badge" id="prayer-display-context">Opening</span>
+        </div>
+
+        <div class="prayer-body" id="prayer-display-body">
+          <!-- Dynamically filled with Leader and Response blocks -->
+        </div>
+      </article>
+
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         MODE 2: ROSARY DIAGRAM & LABELED GRAPHICS (NEW!)
+    ══════════════════════════════════════════════════ -->
+    <div id="diagram-view" style="display:none;" role="tabpanel" aria-labelledby="mode-diagram-btn">
+
+      <article class="diagram-card">
+        <!-- Sub-tabs: Vector Interactive Map vs Illustrated Art Poster -->
+        <div class="diagram-subtabs">
+          <button id="subtab-vector-btn" class="diagram-subtab-btn active">
+            📿 Labeled Vector Map
+          </button>
+          <button id="subtab-poster-btn" class="diagram-subtab-btn">
+            🎨 Sacred Art Infographic
+          </button>
+        </div>
+
+        <!-- Sub-view 1: Interactive Vector SVG with Labeled Pins -->
+        <div id="vector-diagram-container">
+          <div style="text-align:center;margin-bottom:12px">
+            <h3 style="font-family:var(--font-display);font-size:1.1rem;color:var(--rosary-gold);margin:0 0 4px" id="diagram-heading">
+              Anatomy of the Holy Rosary
+            </h3>
+            <p style="font-size:0.78rem;color:var(--ivory-dim);margin:0" id="diagram-subheading">
+              Tap any bead, medal, or label to see what prayer is recited
+            </p>
+          </div>
+
+          <div class="rosary-svg-wrap">
+            <svg id="main-rosary-svg" class="rosary-svg-canvas" viewBox="0 0 480 620" aria-label="Interactive Rosary Diagram with labels"></svg>
+          </div>
+
+          <!-- Selected Part Details Callout Card -->
+          <div class="part-detail-box" id="part-detail-box">
+            <div class="part-detail-header">
+              <h4 class="part-detail-title" id="part-detail-title">Crucifix</h4>
+              <span class="prayer-context-badge" id="part-detail-badge">Beginning</span>
+            </div>
+            <p class="part-detail-desc" id="part-detail-desc">
+              Start here with the Sign of the Cross and Apostles' Creed.
+            </p>
+            <button class="part-jump-btn" id="part-jump-action-btn">
+              <span>📿</span> <span id="part-jump-btn-txt">Jump to this Prayer</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-view 2: Sacred Art Infographic Poster Image -->
+        <div id="poster-diagram-container" class="poster-view-wrap">
+          <div style="text-align:center;margin-bottom:8px">
+            <h3 style="font-family:var(--font-display);font-size:1.1rem;color:var(--rosary-gold);margin:0 0 4px">
+              The Catholic Holy Rosary Guide
+            </h3>
+            <p style="font-size:0.78rem;color:var(--ivory-dim);margin:0">
+              Illustrated liturgical prayer infographic · Tap image to view in high resolution
+            </p>
+          </div>
+
+          <div class="poster-img-container" id="poster-img-container" title="Click to enlarge">
+            <img src="assets/images/rosary_diagram.jpg" alt="Illustrated Catholic Holy Rosary diagram with labeled parts" class="poster-img" loading="lazy">
+            <div class="poster-zoom-hint">🔍 Tap to Zoom</div>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Anatomy Numbered List -->
+        <div class="anatomy-list" id="anatomy-list-items">
+          <!-- Dynamically filled based on language -->
+        </div>
+
+      </article>
+
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         MODE 3: FULL TEXT VIEW (Cheat-Sheet / Low-Data)
+    ══════════════════════════════════════════════════ -->
+    <div id="text-view" style="display:none;" role="tabpanel" aria-labelledby="mode-text-btn">
+
+      <!-- Opening Prayers -->
+      <article class="text-section-card" id="full-text-opening">
+        <div class="text-section-header">
+          <h3 class="text-section-title" id="txt-title-opening">Opening Prayers</h3>
+          <span class="prayer-context-badge">Beginning</span>
+        </div>
+        <div id="full-text-opening-body"></div>
+      </article>
+
+      <!-- Decades 1 to 5 -->
+      <div id="full-text-decades-container"></div>
+
+      <!-- Closing Prayers & Memorare -->
+      <article class="text-section-card" id="full-text-closing">
+        <div class="text-section-header">
+          <h3 class="text-section-title" id="txt-title-closing">Closing Prayers</h3>
+          <span class="prayer-context-badge">Conclusion</span>
+        </div>
+        <div id="full-text-closing-body"></div>
+      </article>
+
+    </div>
+
+  </main>
+
+  <!-- ══════════ STICKY NAVIGATION FOOTER (BEAD MODE) ══════════ -->
+  <footer class="rosary-nav-footer" id="bead-nav-footer">
+    <button class="nav-btn btn-prev" id="btn-prev-step" aria-label="Previous prayer bead">
+      <span>←</span> Previous
+    </button>
+    <button class="btn-jump" id="btn-jump-menu" aria-label="Jump to decade or prayer" title="Jump to section">
+      ☰
+    </button>
+    <button class="nav-btn btn-next" id="btn-next-step" aria-label="Next prayer bead">
+      Next Bead <span>→</span>
+    </button>
+  </footer>
+
+  <!-- ══════════ JUMP MENU MODAL ══════════ -->
+  <div class="modal-backdrop" id="jump-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="jump-modal-title">Jump to Prayer</h3>
+        <button class="modal-close" id="jump-modal-close" aria-label="Close jump menu">&times;</button>
+      </div>
+      <div class="jump-list" id="jump-list-items">
+        <!-- Dynamically rendered jump targets -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ POSTER LIGHTBOX MODAL ══════════ -->
+  <div class="modal-backdrop" id="lightbox-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-sheet lightbox-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Rosary Diagram Infographic</h3>
+        <button class="modal-close" id="lightbox-modal-close" aria-label="Close zoom modal">&times;</button>
+      </div>
+      <div style="overflow:auto;max-height:75vh;text-align:center">
+        <img src="assets/images/rosary_diagram.jpg" alt="Enlarged Holy Rosary diagram" style="max-width:100%;height:auto;border-radius:8px">
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ TOAST NOTIFICATION ══════════ -->
+  <div class="rosary-toast" id="toast-msg" role="status" aria-live="polite">
+    <span>✓</span> <span id="toast-text">Action completed</span>
+  </div>
+
+  <!-- ══════════ JAVASCRIPT LOGIC ══════════ -->
+  <script>
+    /* ── COMPLETE PRAYERS & LITURGICAL TEXT (ENGLISH & CEBUANO) ── */
+    const PRAYER_DATABASE = {
+      en: {
+        labels: {
+          opening: "Opening Prayers",
+          closing: "Closing Prayers",
+          leader: "Leader",
+          response: "Response",
+          all: "All",
+          decade: "Decade",
+          today: "Today's Mystery",
+          signOfCross: "Sign of the Cross",
+          creed: "The Apostles' Creed",
+          ourFather: "Our Father",
+          hailMary: "Hail Mary",
+          gloryBe: "Glory Be",
+          fatima: "Fatima Prayer",
+          miraculousMedal: "Miraculous Medal Invocation",
+          hailHolyQueen: "Hail, Holy Queen",
+          litanyTitle: "Litany of the Blessed Virgin Mary",
+          concludingPrayer: "Concluding Prayer",
+          memorare: "The Memorare",
+          diagramTitle: "Anatomy of the Holy Rosary",
+          diagramSubtitle: "Tap any bead, medal, or label to see what prayer is recited"
+        },
+        anatomyGuide: [
+          { num: "1", title: "Crucifix", prayer: "Sign of the Cross & Apostles' Creed", desc: "Hold the crucifix in hand, make the Sign of the Cross, and profess our Catholic faith with the Apostles' Creed." },
+          { num: "2", title: "1st Large Bead", prayer: "Our Father (Amahan Namo)", desc: "Pray for the intentions and health of the Holy Father, the Pope." },
+          { num: "3", title: "3 Small Beads", prayer: "3 Hail Marys (Maghimaya Ka Maria)", desc: "Pray 3 Hail Marys for an increase in the theological virtues: 1. Faith, 2. Hope, and 3. Charity/Love." },
+          { num: "4", title: "Chain Gap", prayer: "Glory Be, Fatima Prayer & Miraculous Medal", desc: "Praise the Holy Trinity with the Glory Be, pray the Fatima prayer ('O my Jesus...'), followed by the Miraculous Medal invocation: 'O Mary, conceived without original sin, pray for us who have recourse to thee.'" },
+          { num: "5", title: "Centerpiece Medal", prayer: "Beginning & Concluding Centerpiece", desc: "Entering the loop begins the 5 Decades. After finishing all 5 Decades, return here to pray the Hail Holy Queen (Salve Regina), Litany of Loreto, Concluding Prayer, and the Memorare." },
+          { num: "6", title: "1st Decade", prayer: "1st Mystery · 1 Our Father · 10 Hail Marys · Glory Be · Fatima · Miraculous Medal", desc: "Announce the 1st Mystery of the day and meditate on its fruit. Pray 1 Our Father on the large bead, 10 Hail Marys on the small beads, Glory Be, Fatima Prayer, and the Miraculous Medal invocation." },
+          { num: "7", title: "2nd Decade", prayer: "2nd Mystery · 1 Our Father · 10 Hail Marys · Glory Be · Fatima · Miraculous Medal", desc: "Announce the 2nd Mystery, meditate, pray 1 Our Father, 10 Hail Marys, Glory Be, Fatima Prayer, and Miraculous Medal invocation." },
+          { num: "8", title: "3rd Decade", prayer: "3rd Mystery · 1 Our Father · 10 Hail Marys · Glory Be · Fatima · Miraculous Medal", desc: "Top of the rosary. Announce the 3rd Mystery, pray 1 Our Father, 10 Hail Marys, Glory Be, Fatima Prayer, and Miraculous Medal invocation." },
+          { num: "9", title: "4th Decade", prayer: "4th Mystery · 1 Our Father · 10 Hail Marys · Glory Be · Fatima · Miraculous Medal", desc: "Announce the 4th Mystery, pray 1 Our Father, 10 Hail Marys, Glory Be, Fatima Prayer, and Miraculous Medal invocation." },
+          { num: "10", title: "5th Decade", prayer: "5th Mystery · 1 Our Father · 10 Hail Marys · Glory Be · Fatima · Miraculous Medal", desc: "Completes the loop leading back to the Centerpiece medal. Announce 5th Mystery, pray 1 Our Father, 10 Hail Marys, Glory Be, Fatima Prayer, and Miraculous Medal invocation." }
+        ],
+        prayers: {
+          signOfCross: {
+            title: "Sign of the Cross",
+            lines: [
+              { role: "all", text: "In the name of the Father, and of the Son, and of the Holy Spirit. Amen." }
+            ]
+          },
+          creed: {
+            title: "The Apostles' Creed",
+            lines: [
+              { role: "all", text: "I believe in God, the Father Almighty, Creator of heaven and earth, and in Jesus Christ, His only Son, our Lord, who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died and was buried; He descended into hell; on the third day He rose again from the dead; He ascended into heaven, and is seated at the right hand of God the Father Almighty; from there He will come to judge the living and the dead. I believe in the Holy Spirit, the holy catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and life everlasting. Amen." }
+            ]
+          },
+          ourFather: {
+            title: "Our Father",
+            lines: [
+              { role: "leader", text: "Our Father, who art in heaven, hallowed be Thy name; Thy kingdom come; Thy will be done on earth as it is in heaven." },
+              { role: "response", text: "Give us this day our daily bread; and forgive us our trespasses as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen." }
+            ]
+          },
+          hailMary: {
+            title: "Hail Mary",
+            lines: [
+              { role: "leader", text: "Hail Mary, full of grace, the Lord is with thee; blessed art thou among women, and blessed is the fruit of thy womb, Jesus." },
+              { role: "response", text: "Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen." }
+            ]
+          },
+          gloryBe: {
+            title: "Glory Be",
+            lines: [
+              { role: "leader", text: "Glory be to the Father, and to the Son, and to the Holy Spirit." },
+              { role: "response", text: "As it was in the beginning, is now, and ever shall be, world without end. Amen." }
+            ]
+          },
+          fatima: {
+            title: "Fatima Prayer",
+            lines: [
+              { role: "all", text: "O my Jesus, forgive us our sins, save us from the fires of hell, lead all souls to Heaven, especially those most in need of Thy mercy." }
+            ]
+          },
+          miraculousMedal: {
+            title: "Miraculous Medal Invocation",
+            lines: [
+              { role: "leader", text: "O Mary, conceived without original sin," },
+              { role: "response", text: "Pray for us who have recourse to thee." }
+            ]
+          },
+          hailHolyQueen: {
+            title: "Hail, Holy Queen (Salve Regina)",
+            lines: [
+              { role: "all", text: "Hail, Holy Queen, Mother of Mercy, our life, our sweetness and our hope. To thee do we cry, poor banished children of Eve. To thee do we send up our sighs, mourning and weeping in this valley of tears. Turn then, most gracious advocate, thine eyes of mercy toward us; and after this our exile, show unto us the blessed fruit of thy womb, Jesus. O clement, O loving, O sweet Virgin Mary." },
+              { role: "leader", text: "Pray for us, O Holy Mother of God," },
+              { role: "response", text: "That we may be made worthy of the promises of Christ." }
+            ]
+          },
+          concludingPrayer: {
+            title: "Concluding Prayer",
+            lines: [
+              { role: "leader", text: "Let us pray:" },
+              { role: "all", text: "O God, whose only begotten Son, by His life, death, and resurrection, has purchased for us the rewards of eternal life, grant, we beseech Thee, that meditating upon these mysteries of the Most Holy Rosary of the Blessed Virgin Mary, we may imitate what they contain and obtain what they promise, through the same Christ our Lord. Amen." }
+            ]
+          },
+          memorare: {
+            title: "The Memorare",
+            lines: [
+              { role: "all", text: "Remember, O most gracious Virgin Mary, that never was it known that anyone who fled to thy protection, implored thy help, or sought thy intercession was left unaided. Inspired by this confidence, I fly unto thee, O Virgin of virgins, my Mother; to thee do I come, before thee I stand, sinful and sorrowful. O Mother of the Word Incarnate, despise not my petitions, but in thy mercy hear and answer me. Amen." }
+            ]
+          }
+        },
+        litany: [
+          { inv: "Lord, have mercy on us", resp: "Lord, have mercy on us" },
+          { inv: "Christ, have mercy on us", resp: "Christ, have mercy on us" },
+          { inv: "Lord, have mercy on us", resp: "Lord, have mercy on us" },
+          { inv: "Christ, hear us", resp: "Christ, graciously hear us" },
+          { inv: "God the Father of Heaven", resp: "Have mercy on us" },
+          { inv: "God the Son, Redeemer of the world", resp: "Have mercy on us" },
+          { inv: "God the Holy Spirit", resp: "Have mercy on us" },
+          { inv: "Holy Trinity, One God", resp: "Have mercy on us" },
+          { inv: "Holy Mary", resp: "Pray for us" },
+          { inv: "Holy Mother of God", resp: "Pray for us" },
+          { inv: "Holy Virgin of virgins", resp: "Pray for us" },
+          { inv: "Mother of Christ", resp: "Pray for us" },
+          { inv: "Mother of the Church", resp: "Pray for us" },
+          { inv: "Mother of divine grace", resp: "Pray for us" },
+          { inv: "Mother most pure", resp: "Pray for us" },
+          { inv: "Mother most chaste", resp: "Pray for us" },
+          { inv: "Mother inviolate", resp: "Pray for us" },
+          { inv: "Mother undefiled", resp: "Pray for us" },
+          { inv: "Mother most amiable", resp: "Pray for us" },
+          { inv: "Mother most admirable", resp: "Pray for us" },
+          { inv: "Mother of good counsel", resp: "Pray for us" },
+          { inv: "Mother of our Creator", resp: "Pray for us" },
+          { inv: "Mother of our Savior", resp: "Pray for us" },
+          { inv: "Virgin most prudent", resp: "Pray for us" },
+          { inv: "Virgin most venerable", resp: "Pray for us" },
+          { inv: "Virgin most renowned", resp: "Pray for us" },
+          { inv: "Virgin most powerful", resp: "Pray for us" },
+          { inv: "Virgin most merciful", resp: "Pray for us" },
+          { inv: "Virgin most faithful", resp: "Pray for us" },
+          { inv: "Mirror of justice", resp: "Pray for us" },
+          { inv: "Seat of wisdom", resp: "Pray for us" },
+          { inv: "Cause of our joy", resp: "Pray for us" },
+          { inv: "Spiritual vessel", resp: "Pray for us" },
+          { inv: "Vessel of honor", resp: "Pray for us" },
+          { inv: "Singular vessel of devotion", resp: "Pray for us" },
+          { inv: "Mystical rose", resp: "Pray for us" },
+          { inv: "Tower of David", resp: "Pray for us" },
+          { inv: "Tower of ivory", resp: "Pray for us" },
+          { inv: "House of gold", resp: "Pray for us" },
+          { inv: "Ark of the covenant", resp: "Pray for us" },
+          { inv: "Gate of heaven", resp: "Pray for us" },
+          { inv: "Morning star", resp: "Pray for us" },
+          { inv: "Health of the sick", resp: "Pray for us" },
+          { inv: "Refuge of sinners", resp: "Pray for us" },
+          { inv: "Comfort of the afflicted", resp: "Pray for us" },
+          { inv: "Help of Christians", resp: "Pray for us" },
+          { inv: "Queen of Angels", resp: "Pray for us" },
+          { inv: "Queen of Patriarchs", resp: "Pray for us" },
+          { inv: "Queen of Prophets", resp: "Pray for us" },
+          { inv: "Queen of Apostles", resp: "Pray for us" },
+          { inv: "Queen of Martyrs", resp: "Pray for us" },
+          { inv: "Queen of Confessors", resp: "Pray for us" },
+          { inv: "Queen of Virgins", resp: "Pray for us" },
+          { inv: "Queen of all Saints", resp: "Pray for us" },
+          { inv: "Queen conceived without original sin", resp: "Pray for us" },
+          { inv: "Queen assumed into heaven", resp: "Pray for us" },
+          { inv: "Queen of the most holy Rosary", resp: "Pray for us" },
+          { inv: "Queen of families", resp: "Pray for us" },
+          { inv: "Queen of peace", resp: "Pray for us" },
+          { inv: "Lamb of God, who takest away the sins of the world", resp: "Spare us, O Lord" },
+          { inv: "Lamb of God, who takest away the sins of the world", resp: "Graciously hear us, O Lord" },
+          { inv: "Lamb of God, who takest away the sins of the world", resp: "Have mercy on us" }
+        ],
+        mysteries: {
+          joyful: {
+            name: "Joyful Mysteries",
+            subtitle: "Mondays & Saturdays",
+            decades: [
+              { title: "The Annunciation", meditation: "The Archangel Gabriel announces to Mary that she will conceive the Son of God." },
+              { title: "The Visitation", meditation: "Mary visits her elderly cousin Elizabeth, who is pregnant with John the Baptist." },
+              { title: "The Nativity", meditation: "Jesus is born in poverty in Bethlehem, laid in a manger." },
+              { title: "The Presentation", meditation: "Mary and Joseph present the child Jesus in the Temple of Jerusalem." },
+              { title: "The Finding in the Temple", meditation: "After three days of searching, Mary and Joseph find the youthful Jesus in the Temple among the teachers." }
+            ]
+          },
+          sorrowful: {
+            name: "Sorrowful Mysteries",
+            subtitle: "Tuesdays & Fridays",
+            decades: [
+              { title: "The Agony in the Garden", meditation: "Jesus prays in deep anguish at Gethsemane, sweating drops of blood." },
+              { title: "The Scourging at the Pillar", meditation: "Jesus is tied to a pillar and brutally scourged by Roman soldiers." },
+              { title: "The Crowning with Thorns", meditation: "A crown of sharp thorns is pressed into Jesus' head as soldiers mock Him." },
+              { title: "The Carrying of the Cross", meditation: "Jesus carries the heavy wooden cross through the streets to Mount Calvary." },
+              { title: "The Crucifixion and Death of Jesus", meditation: "Jesus is nailed to the cross and gives His life for the salvation of the world." }
+            ]
+          },
+          glorious: {
+            name: "Glorious Mysteries",
+            subtitle: "Wednesdays & Sundays",
+            decades: [
+              { title: "The Resurrection", meditation: "Jesus gloriously rises from the dead on the third day, conquering death." },
+              { title: "The Ascension", meditation: "Jesus ascends bodily into heaven in the sight of His disciples." },
+              { title: "The Descent of the Holy Spirit", meditation: "The Holy Spirit descends upon the Apostles and Mary in tongues of fire at Pentecost." },
+              { title: "The Assumption of Mary", meditation: "The Blessed Virgin Mary is taken up body and soul into heavenly glory." },
+              { title: "The Coronation of Mary", meditation: "Mary is crowned by Christ as Queen of Heaven and Earth." }
+            ]
+          },
+          luminous: {
+            name: "Luminous Mysteries",
+            subtitle: "Thursdays",
+            decades: [
+              { title: "The Baptism in the Jordan", meditation: "Jesus is baptized by John, and the voice of the Father proclaims: 'This is my beloved Son.'" },
+              { title: "The Wedding at Cana", meditation: "At Mary's request, Jesus performs His first public miracle by turning water into wine." },
+              { title: "The Proclamation of the Kingdom", meditation: "Jesus announces the Gospel of repentance and the coming of the Kingdom of God." },
+              { title: "The Transfiguration", meditation: "Jesus is transfigured in radiant glory before Peter, James, and John on Mount Tabor." },
+              { title: "The Institution of the Eucharist", meditation: "At the Last Supper, Jesus offers His Body and Blood in the sacrament of the Eucharist." }
+            ]
+          }
+        }
+      },
+      ceb: {
+        labels: {
+          opening: "Pangbukas nga mga Pag-ampo",
+          closing: "Panapos nga mga Pag-ampo",
+          leader: "Pangulo",
+          response: "Tubag",
+          all: "Tanan",
+          decade: "Dekada",
+          today: "Misteryo Karong Adlawa",
+          signOfCross: "Panguros",
+          creed: "Mitoo Ako (Kredo)",
+          ourFather: "Amahan Namo",
+          hailMary: "Maghimaya Ka Maria",
+          gloryBe: "Himaya sa Amahan",
+          fatima: "Pag-ampo sa Fatima",
+          miraculousMedal: "Pag-ampo sa Milagrosang Medalya",
+          hailHolyQueen: "Maghimaya Ka Rayna",
+          litanyTitle: "Litaniya sa Mahal nga Birhen Maria",
+          concludingPrayer: "Panapos nga Pag-ampo",
+          memorare: "Ang Memorare (Hinumdomi)",
+          diagramTitle: "Diagrama sa Santos nga Rosaryo",
+          diagramSubtitle: "Pindota ang bisan unsang lubas, medalyon, o marka aron makita ang pag-ampo"
+        },
+        anatomyGuide: [
+          { num: "1", title: "Krusipiho (Krus)", prayer: "Panguros ug Mitoo Ako (Kredo)", desc: "Kupti ang krusipiho, panguros sa ngalan sa Amahan, Anak ug Espiritu Santo, ug i-ampo ang Mitoo Ako (Kredo sa mga Apostoles)." },
+          { num: "2", title: "Unang Dakong Lubas", prayer: "Amahan Namo (Alang sa Santo Papa)", desc: "I-ampo ang Amahan Namo alang sa mga intensyon ug panglawas sa atong Santo Papa." },
+          { num: "3", title: "3 ka Gagmayng Lubas", prayer: "3 ka Maghimaya Ka Maria (Pagtuo, Paglaum, Gugma)", desc: "I-ampo ang 3 ka Maghimaya Ka Maria alang sa paglambo sa mga diosnong hiyas: 1. Pagtuo, 2. Paglaum, ug 3. Gugma." },
+          { num: "4", title: "Dugtong sa Kadena", prayer: "Himaya, Pag-ampo sa Fatima, ug Milagrosang Medalya", desc: "Dayga ang Santos nga Trinidad pinaagi sa Himaya sa Amahan, sunda sa Pag-ampo sa Fatima ('O Hesus ko...'), ug sa pag-ampo sa Milagrosang Medalya: 'O Maria, nga gipanamkon nga walay sala nga panulondon, i-ampo mo kami nga modangop kanimo.'" },
+          { num: "5", title: "Medalyon sa Taliwala", prayer: "Sumpay sa Dekada ug Panapos", desc: "Pagsulod sa lingin alang sa 5 ka Dekada. Inig kahuman sa lima ka dekada, balik dinhi alang sa Maghimaya Ka Rayna, Litaniya sa Birhen Maria, Panapos nga Pag-ampo, ug ang Memorare." },
+          { num: "6", title: "Unang Dekada", prayer: "1st Misteryo · 1 Amahan Namo · 10 Maghimaya Ka Maria · Himaya · Fatima · Milagrosa", desc: "Ipahayag ang Unang Misteryo ug pamalandongi ang bunga niini. I-ampo ang 1 Amahan Namo sa dakong lubas, 10 ka Maghimaya Ka Maria sa gagmayng lubas, Himaya, Fatima, ug Milagrosang Medalya." },
+          { num: "7", title: "Ikaduhang Dekada", prayer: "2nd Misteryo · 1 Amahan Namo · 10 Maghimaya Ka Maria · Himaya · Fatima · Milagrosa", desc: "Ipahayag ang Ikaduhang Misteryo, 1 Amahan Namo, 10 ka Maghimaya Ka Maria, Himaya, Fatima, ug Milagrosang Medalya." },
+          { num: "8", title: "Ikatulong Dekada", prayer: "3rd Misteryo · 1 Amahan Namo · 10 Maghimaya Ka Maria · Himaya · Fatima · Milagrosa", desc: "Tungatunga o kinatumyan sa lingin. Ipahayag ang Ikatulong Misteryo, 1 Amahan Namo, 10 ka Maghimaya Ka Maria, Himaya, Fatima, ug Milagrosang Medalya." },
+          { num: "9", title: "Ikaupat nga Dekada", prayer: "4th Misteryo · 1 Amahan Namo · 10 Maghimaya Ka Maria · Himaya · Fatima · Milagrosa", desc: "Ipahayag ang Ikaupat nga Misteryo, 1 Amahan Namo, 10 ka Maghimaya Ka Maria, Himaya, Fatima, ug Milagrosang Medalya." },
+          { num: "10", title: "Ikalimang Dekada", prayer: "5th Misteryo · 1 Amahan Namo · 10 Maghimaya Ka Maria · Himaya · Fatima · Milagrosa", desc: "Katapusang dekada nga mobalik sa Medalyon. Ipahayag ang Ikalimang Misteryo, 1 Amahan Namo, 10 ka Maghimaya Ka Maria, Himaya, Fatima, ug Milagrosang Medalya." }
+        ],
+        prayers: {
+          signOfCross: {
+            title: "Panguros",
+            lines: [
+              { role: "all", text: "Sa Ngalan sa Amahan, ug sa Anak, ug sa Espiritu Santo. Amen." }
+            ]
+          },
+          creed: {
+            title: "Mitoo Ako (Ang Kredo sa mga Apostoles)",
+            lines: [
+              { role: "all", text: "Mitoo ako sa Dios nga Amahan, Makagagahum sa tanan, Magbubuhat sa langit ug sa yuta. Ug kang Jesukristo, Iyang Bugtong Anak, atong Ginoo; gipanamkon sa lalang sa Espiritu Santo, natawo ni Maria nga Birhen, gisakit ubos sa sugo ni Poncio Pilato, gilansang sa krus, namatay ug gilubong; mikunsad sa mga nangamatay; sa ikatulo ka adlaw nabanhaw Siya; misaka sa langit ug nagalingkod sa tuo sa Dios nga Amahan, Makagagahum sa tanan; gikan didto mobalik Siya aron paghukom sa mga buhi ug sa mga minatay. Mitoo ako sa Espiritu Santo, sa Santos ug Katoliko nga Simbahan, sa panag-ambit sa mga Santos, sa kapasayloan sa mga sala, sa pagkabanhaw sa lawas, ug sa kinabuhing walay katapusan. Amen." }
+            ]
+          },
+          ourFather: {
+            title: "Amahan Namo",
+            lines: [
+              { role: "leader", text: "Amahan namo, nga anaa sa mga langit, pagdaygon ang Imong ngalan, moabot kanamo ang Imong gingharian, matuman ang Imong pagbuot dinhi sa yuta maingon sa langit." },
+              { role: "response", text: "Ang kalan-on namo sa matag adlaw ihatag kanamo karong adlawa, ug pasayloa kami sa among mga sala, ingon nga kami nagapasaylo sa mga nakasala kanamo, ug ayaw kami itugyan sa panulay, hinonoa luwasa kami sa dautan. Amen." }
+            ]
+          },
+          hailMary: {
+            title: "Maghimaya Ka Maria",
+            lines: [
+              { role: "leader", text: "Maghimaya ka Maria, napuno ka sa grasya, ang Ginoo maanaa kanimo; bulahan ikaw sa mga babaye nga tanan, ug bulahan usab ang bunga sa tiyan mo nga si Hesus." },
+              { role: "response", text: "Santa Maria, Inahan sa Dios, ig-ampo mo kaming mga makasasala, karon ug sa oras sa among kamatayon. Amen." }
+            ]
+          },
+          gloryBe: {
+            title: "Himaya sa Amahan",
+            lines: [
+              { role: "leader", text: "Himaya sa Amahan, ug sa Anak, ug sa Espiritu Santo." },
+              { role: "response", text: "Maingon sa sinugdan, karon ug sa gihapon, ug sa mga katuigan nga walay katapusan. Amen." }
+            ]
+          },
+          fatima: {
+            title: "Pag-ampo sa Fatima",
+            lines: [
+              { role: "all", text: "O Hesus ko, pasayloa kami sa among mga sala, luwasa kami sa kalayo sa impyerno, dad-a ang tanang mga kalag sa langit, labi na kadtong labawng nagkinahanglan sa Imong kalooy. Amen." }
+            ]
+          },
+          miraculousMedal: {
+            title: "Pag-ampo sa Milagrosang Medalya",
+            lines: [
+              { role: "leader", text: "O Maria, nga gipanamkon nga walay sala nga panulondon," },
+              { role: "response", text: "I-ampo mo kami nga modangop kanimo." }
+            ]
+          },
+          hailHolyQueen: {
+            title: "Maghimaya Ka Rayna",
+            lines: [
+              { role: "all", text: "Maghimaya ka Rayna, Inahan sa kalooy, among kinabuhi, among katam-is ug among paglaum, maghimaya ka. Nagapanawag kami kanimo, kaming mga hininginlan nga mga anak ni Eva. Nagapanghupaw kami, nagaagulo ug nagahilak dinhi niining walog sa mga luha. Busa, among mag-alampo, ilingi mo kanamo kanang imong mga mata sa kalooy; ug tapus niining among paghingilin, ipakita kanamo ang maayong bunga sa imong tiyan nga si Hesus. O maaghop, O mahigugmaon, O matam-is nga Birhen Maria." },
+              { role: "leader", text: "Ig-ampo mo kami, O Santos nga Inahan sa Dios," },
+              { role: "response", text: "Aron mahimo kaming takus sa mga gisaad ni Kristo." }
+            ]
+          },
+          concludingPrayer: {
+            title: "Panapos nga Pag-ampo",
+            lines: [
+              { role: "leader", text: "Mag-ampo kita:" },
+              { role: "all", text: "O Dios, kansang Bugtong Anak, pinaagi sa Iyang kinabuhi, kamatayon ug pagkabanhaw, nagdangat alang kanamo sa ganti sa kinabuhing dayon; itugot, nangamuyo kami Kanimo, nga sa among pagpamalandong niining mga misteryo sa Santos uyamot nga Rosaryo sa Bulahang Birhen Maria, among masunod ang ilang gihuptan ug madangat ang ilang gisaad, pinaagi kang Kristo among Ginoo. Amen." }
+            ]
+          },
+          memorare: {
+            title: "Ang Memorare (Hinumdomi)",
+            lines: [
+              { role: "all", text: "Hinumdomi, O labing maloloy-ong Birhen Maria, nga wala pa gayud dungga nga may usa nga midangop sa imong panalipod, nangayo sa imong tabang, o nangamuyo sa imong pagpataliwala, nga imong gipasagdan. Dinasig niining maong pagsalig, nagadangop ako kanimo, O Birhen sa mga birhen, akong Inahan; nganha kanimo ako nagaduol, sa imong atubangan ako nagabarug, makasasala ug masulob-on. O Inahan sa Pulong nga Nahimong Tawo, ayaw tamaya ang akong mga pangamuyo, apan sa imong kalooy, pamatia ug tubaga ako. Amen." }
+            ]
+          }
+        },
+        litany: [
+          { inv: "Ginoo, kaloy-i kami", resp: "Ginoo, kaloy-i kami" },
+          { inv: "Kristo, kaloy-i kami", resp: "Kristo, kaloy-i kami" },
+          { inv: "Ginoo, kaloy-i kami", resp: "Ginoo, kaloy-i kami" },
+          { inv: "Kristo, dungga kami", resp: "Kristo, pamatia kami" },
+          { inv: "Dios Amahan sa Langit", resp: "Kaloy-i kami" },
+          { inv: "Dios Anak, Manunubos sa kalibutan", resp: "Kaloy-i kami" },
+          { inv: "Dios Espiritu Santo", resp: "Kaloy-i kami" },
+          { inv: "Santos nga Trinidad, usa ra ka Dios", resp: "Kaloy-i kami" },
+          { inv: "Santa Maria", resp: "Ig-ampo mo kami" },
+          { inv: "Santos nga Inahan sa Dios", resp: "Ig-ampo mo kami" },
+          { inv: "Santos nga Birhen sa mga birhen", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan ni Kristo", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan sa Simbahan", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan sa diosnong grasya", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan nga labing putli", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan nga ulay uyamot", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan nga walay kagaw", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan nga walay sala", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan nga hiligugmaon", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan nga katingalahan", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan sa maayong tambag", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan sa Magbubuhat", resp: "Ig-ampo mo kami" },
+          { inv: "Inahan sa Manluluwas", resp: "Ig-ampo mo kami" },
+          { inv: "Birhen nga labing mabinantayon", resp: "Ig-ampo mo kami" },
+          { inv: "Birhen nga takus tahuron", resp: "Ig-ampo mo kami" },
+          { inv: "Birhen nga takus sangyawan", resp: "Ig-ampo mo kami" },
+          { inv: "Birhen nga labing gamhanan", resp: "Ig-ampo mo kami" },
+          { inv: "Birhen nga labing maloloy-on", resp: "Ig-ampo mo kami" },
+          { inv: "Birhen nga labing matoohon", resp: "Ig-ampo mo kami" },
+          { inv: "Salamin sa katarungan", resp: "Ig-ampo mo kami" },
+          { inv: "Lingkoranan sa kaalam", resp: "Ig-ampo mo kami" },
+          { inv: "Hinungdan sa among kalipay", resp: "Ig-ampo mo kami" },
+          { inv: "Kalis sa espirituhanon", resp: "Ig-ampo mo kami" },
+          { inv: "Kalis sa kadungganan", resp: "Ig-ampo mo kami" },
+          { inv: "Talagsaong kalis sa debosyon", resp: "Ig-ampo mo kami" },
+          { inv: "Rosa nga mistika", resp: "Ig-ampo mo kami" },
+          { inv: "Bantayanan ni David", resp: "Ig-ampo mo kami" },
+          { inv: "Bantayanang garing", resp: "Ig-ampo mo kami" },
+          { inv: "Balay nga bulawan", resp: "Ig-ampo mo kami" },
+          { inv: "Arka sa kasabutan", resp: "Ig-ampo mo kami" },
+          { inv: "Ganghaan sa langit", resp: "Ig-ampo mo kami" },
+          { inv: "Bitoon sa kabuntagon", resp: "Ig-ampo mo kami" },
+          { inv: "Kaayohan sa mga masakiton", resp: "Ig-ampo mo kami" },
+          { inv: "Dalangpanan sa mga makasasala", resp: "Ig-ampo mo kami" },
+          { inv: "Maglilipay sa mga nanagsubo", resp: "Ig-ampo mo kami" },
+          { inv: "Hinabang sa mga Kristiyano", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa mga Angheles", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa mga Patriyarkas", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa mga Propeta", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa mga Apostoles", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa mga Martires", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa mga Kompesores", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa mga Birhenes", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa tanang mga Santos", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna nga gipanamkon nga walay sala nga panulondon", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna nga gidala sa langit", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa santos uyamot nga Rosaryo", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa mga banay", resp: "Ig-ampo mo kami" },
+          { inv: "Rayna sa kalinaw", resp: "Ig-ampo mo kami" },
+          { inv: "Kordero sa Dios, nga nagawagtang sa mga sala sa kalibutan", resp: "Pasayloa kami, Ginoo" },
+          { inv: "Kordero sa Dios, nga nagawagtang sa mga sala sa kalibutan", resp: "Dungga kami, Ginoo" },
+          { inv: "Kordero sa Dios, nga nagawagtang sa mga sala sa kalibutan", resp: "Kaloy-i kami" }
+        ],
+        mysteries: {
+          joyful: {
+            name: "Misteryo sa Kalipay",
+            subtitle: "Lunes ug Sabado",
+            decades: [
+              { title: "Ang Pagpahibalo sa Anghel kang Maria", meditation: "Gipahibalo sa Arkanghel Gabriel kang Birhen Maria nga siya maoy manganak sa Manunubos." },
+              { title: "Ang Pagduaw ni Maria kang Santa Isabel", meditation: "Giduaw ni Maria ang iyang paryente nga si Isabel nga mabdos kang Juan Bautista." },
+              { title: "Ang Pagkatawo sa atong Ginoong Hesus sa Belen", meditation: "Natawo ang atong Ginoong Jesukristo sa usa ka pasungan sa Belen sa hilabihang kakabus." },
+              { title: "Ang Paghalad sa Batang Hesus didto sa Templo", meditation: "Gihalad ni Maria ug Jose ang Batang Hesus didto sa Templo sa Jerusalem sumala sa Balaod." },
+              { title: "Ang Pagkakaplag sa Batang Hesus sa Templo", meditation: "Human sa tulo ka adlaw nga pagpangita, nakit-an si Hesus taliwala sa mga magtutudlo sa Templo." }
+            ]
+          },
+          sorrowful: {
+            name: "Misteryo sa Kasakit",
+            subtitle: "Martes ug Biyernes",
+            decades: [
+              { title: "Ang Pag-ampo ug Pag-antus ni Hesus sa Tanaman sa Getsemani", meditation: "Nag-ampo si Hesus sa hilabihang kasakit didto sa Getsemani ug naningot ug dugo." },
+              { title: "Ang Pagbunal sa atong Ginoo nga Gihigot sa Haligi", meditation: "Gihigot si Hesus sa haligi ug gibunalan sa mabangis nga mga sundalo." },
+              { title: "Ang Pagpurongpurong kang Hesus ug mga Tunok", meditation: "Gipurongpurongan si Hesus ug mga tunok ug gibiaybiay ingong hari." },
+              { title: "Ang Pagpas-an ni Hesus sa Krus", meditation: "Gipas-an ni Hesus ang bug-at nga krus padulong sa Bukid sa Kalbaryo." },
+              { title: "Ang Paglansang ug Pagkamatay ni Hesus sa Krus", meditation: "Gilansang si Hesus sa krus ug gitugyan ang Iyang espiritu alang sa kaluwasan sa tanan." }
+            ]
+          },
+          glorious: {
+            name: "Misteryo sa Himaya",
+            subtitle: "Miyerkules ug Domingo",
+            decades: [
+              { title: "Ang Mahimayaong Pagkabanhaw sa atong Ginoo", meditation: "Nabanhaw si Jesukristo gikan sa mga minatay sa ikatulo ka adlaw ug nabuntog ang kamatayon." },
+              { title: "Ang Pagsaka ni Hesus sa Langit", meditation: "Misaka si Hesus sa langit sa atubangan sa Iyang mga tinun-an ug naglingkod sa tuo sa Amahan." },
+              { title: "Ang Pagkunsad sa Espiritu Santo", meditation: "Mikunsad ang Espiritu Santo ngadto sa mga Apostoles ug kang Birhen Maria sa adlaw sa Pentecostes." },
+              { title: "Ang Pagpasaka sa Mahal nga Birhen Maria sa Langit", meditation: "Gipasaka ang Birhen Maria sa langit, lawas ug kalag, sa mahimayaong paagi." },
+              { title: "Ang Pagpurongpurong kang Maria ingon nga Rayna", meditation: "Gipurongpurongan si Birhen Maria ingon nga Rayna sa langit ug sa yuta." }
+            ]
+          },
+          luminous: {
+            name: "Misteryo sa Kahayag",
+            subtitle: "Huwebes",
+            decades: [
+              { title: "Ang Pagbunyag kang Hesus sa Suba sa Jordan", meditation: "Gibunyagan si Hesus ni Juan sa Suba sa Jordan ug ang tingog sa Amahan nagmatuod Kaniya." },
+              { title: "Ang Kasal sa Kana ug ang Unang Milagro", meditation: "Tungod sa hangyo ni Maria, gihimo ni Hesus ang unang milagro pinaagi sa paghimo sa tubig nga bino." },
+              { title: "Ang Pagsangyaw sa Gingharian sa Dios", meditation: "Gisangyaw ni Hesus ang Gingharian sa Dios ug gitawag ang tanan sa paghinulsol ug pagtuo." },
+              { title: "Ang Pagkausab sa Panagway ni Hesus sa Bukid sa Tabor", meditation: "Nabag-o ang panagway ni Hesus sa masanag nga kahayag sa atubangan nilang Pedro, Santiago ug Juan." },
+              { title: "Ang Pagtukod sa Santos nga Eukaristiya", meditation: "Sa Katapusang Panihapon, gitukod ni Hesus ang Santos nga Eukaristiya ingon nga Iyang Lawas ug Dugo." }
+            ]
+          }
+        }
+      }
+    };
+
+    /* ── STATE MANAGEMENT ── */
+    const STATE = {
+      lang: localStorage.getItem('svc-rosary-lang') || 'en', // Default English
+      viewMode: 'bead', // 'bead', 'diagram', 'text'
+      diagramSubMode: 'vector', // 'vector' or 'poster'
+      showMiniDiagram: false,
+      mysteryKey: 'joyful',
+      currentStepIndex: 0,
+      fontScale: parseFloat(localStorage.getItem('svc-rosary-font-scale')) || 1.0,
+      roleFilter: 'all', // 'all', 'leader', 'response'
+      wakeLock: null,
+      steps: [],
+      selectedPartId: 'crucifix'
+    };
+
+    /* Auto-detect mystery of the day based on day of week */
+    function getTodayMysteryKey() {
+      const day = new Date().getDay();
+      switch(day) {
+        case 1:
+        case 6:
+          return 'joyful';
+        case 2:
+        case 5:
+          return 'sorrowful';
+        case 4:
+          return 'luminous';
+        case 0:
+        case 3:
+        default:
+          return 'glorious';
+      }
+    }
+
+    /* Build sequence of interactive steps for bead mode */
+    function buildBeadSteps() {
+      const steps = [];
+      const db = PRAYER_DATABASE[STATE.lang];
+      const myst = db.mysteries[STATE.mysteryKey];
+
+      // 1. Opening Prayers
+      steps.push({
+        id: 'signOfCross',
+        diagramPart: 'crucifix',
+        section: db.labels.opening,
+        context: "1. " + db.labels.signOfCross,
+        prayerKey: "signOfCross",
+        beadIndex: 0,
+        totalBeads: 0
+      });
+      steps.push({
+        id: 'creed',
+        diagramPart: 'crucifix',
+        section: db.labels.opening,
+        context: "2. " + db.labels.creed,
+        prayerKey: "creed",
+        beadIndex: 0,
+        totalBeads: 0
+      });
+      steps.push({
+        id: 'openingOurFather',
+        diagramPart: 'dropOurFather',
+        section: db.labels.opening,
+        context: "3. " + db.labels.ourFather,
+        prayerKey: "ourFather",
+        beadIndex: 0,
+        totalBeads: 0
+      });
+      // 3 Hail Marys
+      for (let i = 1; i <= 3; i++) {
+        const intention = STATE.lang === 'en'
+          ? (i === 1 ? 'Faith' : i === 2 ? 'Hope' : 'Charity')
+          : (i === 1 ? 'Pagtuo' : i === 2 ? 'Paglaum' : 'Gugma');
+        steps.push({
+          id: `openingHailMary${i}`,
+          diagramPart: `dropHailMary${i}`,
+          section: db.labels.opening,
+          context: `4. ${db.labels.hailMary} (${i}/3 · ${intention})`,
+          prayerKey: "hailMary",
+          beadIndex: i,
+          totalBeads: 3
+        });
+      }
+      steps.push({
+        id: 'openingGloryBe',
+        diagramPart: 'dropChain',
+        section: db.labels.opening,
+        context: "5. " + db.labels.gloryBe,
+        prayerKey: "gloryBe",
+        beadIndex: 0,
+        totalBeads: 0
+      });
+      steps.push({
+        id: 'openingFatima',
+        diagramPart: 'dropChain',
+        section: db.labels.opening,
+        context: "6. " + db.labels.fatima,
+        prayerKey: "fatima",
+        beadIndex: 0,
+        totalBeads: 0
+      });
+      steps.push({
+        id: 'openingMiraculousMedal',
+        diagramPart: 'dropChain',
+        section: db.labels.opening,
+        context: "7. " + db.labels.miraculousMedal,
+        prayerKey: "miraculousMedal",
+        beadIndex: 0,
+        totalBeads: 0
+      });
+
+      // 2. Five Decades
+      for (let d = 0; d < 5; d++) {
+        const decadeData = myst.decades[d];
+        const decadeTitle = `${db.labels.decade} ${d + 1}: ${decadeData.title}`;
+
+        // Announcement / Meditation
+        steps.push({
+          id: `dec${d+1}_intro`,
+          diagramPart: `decade_${d+1}`,
+          section: `${db.labels.decade} ${d + 1}`,
+          context: decadeTitle,
+          isAnnouncement: true,
+          decadeIndex: d + 1,
+          decadeTitle: decadeData.title,
+          meditation: decadeData.meditation,
+          beadIndex: 0,
+          totalBeads: 10
+        });
+
+        // 1 Our Father
+        steps.push({
+          id: `dec${d+1}_ourFather`,
+          diagramPart: d === 0 ? "centerpiece" : `spacer_${d+1}`,
+          section: `${db.labels.decade} ${d + 1}`,
+          context: `${db.labels.ourFather}`,
+          prayerKey: "ourFather",
+          decadeIndex: d + 1,
+          beadIndex: 0,
+          totalBeads: 10
+        });
+
+        // 10 Hail Marys
+        for (let h = 1; h <= 10; h++) {
+          steps.push({
+            id: `dec${d+1}_hailMary_${h}`,
+            diagramPart: `dec${d+1}_bead_${h}`,
+            section: `${db.labels.decade} ${d + 1}`,
+            context: `${db.labels.hailMary} (${h}/10)`,
+            prayerKey: "hailMary",
+            decadeIndex: d + 1,
+            beadIndex: h,
+            totalBeads: 10
+          });
+        }
+
+        // Glory Be
+        steps.push({
+          id: `dec${d+1}_gloryBe`,
+          diagramPart: `decade_${d+1}`,
+          section: `${db.labels.decade} ${d + 1}`,
+          context: db.labels.gloryBe,
+          prayerKey: "gloryBe",
+          decadeIndex: d + 1,
+          beadIndex: 0,
+          totalBeads: 10
+        });
+
+        // Fatima Prayer
+        steps.push({
+          id: `dec${d+1}_fatima`,
+          diagramPart: `decade_${d+1}`,
+          section: `${db.labels.decade} ${d + 1}`,
+          context: db.labels.fatima,
+          prayerKey: "fatima",
+          decadeIndex: d + 1,
+          beadIndex: 0,
+          totalBeads: 10
+        });
+
+        // Miraculous Medal Invocation
+        steps.push({
+          id: `dec${d+1}_miraculous`,
+          diagramPart: `decade_${d+1}`,
+          section: `${db.labels.decade} ${d + 1}`,
+          context: db.labels.miraculousMedal,
+          prayerKey: "miraculousMedal",
+          decadeIndex: d + 1,
+          beadIndex: 0,
+          totalBeads: 10
+        });
+      }
+
+      // 3. Closing Prayers
+      steps.push({
+        id: 'closingHailHolyQueen',
+        diagramPart: 'centerpiece',
+        section: db.labels.closing,
+        context: "1. " + db.labels.hailHolyQueen,
+        prayerKey: "hailHolyQueen",
+        beadIndex: 0,
+        totalBeads: 0
+      });
+
+      steps.push({
+        id: 'closingLitany',
+        diagramPart: 'centerpiece',
+        section: db.labels.closing,
+        context: "2. " + db.labels.litanyTitle,
+        isLitany: true,
+        beadIndex: 0,
+        totalBeads: 0
+      });
+
+      steps.push({
+        id: 'closingPrayer',
+        diagramPart: 'centerpiece',
+        section: db.labels.closing,
+        context: "3. " + db.labels.concludingPrayer,
+        prayerKey: "concludingPrayer",
+        beadIndex: 0,
+        totalBeads: 0
+      });
+
+      steps.push({
+        id: 'closingMemorare',
+        diagramPart: 'centerpiece',
+        section: db.labels.closing,
+        context: "4. " + db.labels.memorare,
+        prayerKey: "memorare",
+        beadIndex: 0,
+        totalBeads: 0
+      });
+
+      steps.push({
+        id: 'finalSignOfCross',
+        diagramPart: 'crucifix',
+        section: db.labels.closing,
+        context: "5. " + db.labels.signOfCross,
+        prayerKey: "signOfCross",
+        beadIndex: 0,
+        totalBeads: 0
+      });
+
+      STATE.steps = steps;
+    }
+
+    /* ── SVG ROSARY GRAPHICS BUILDER ── */
+    function renderRosarySvg(targetSvgId, isMini = false) {
+      const svg = document.getElementById(targetSvgId);
+      if (!svg) return;
+
+      const cx = 240, cy = 195, rx = 155, ry = 130;
+      function getPos(deg) {
+        const rad = deg * Math.PI / 180;
+        return { x: +(cx + rx * Math.cos(rad)).toFixed(1), y: +(cy + ry * Math.sin(rad)).toFixed(1) };
+      }
+
+      const db = PRAYER_DATABASE[STATE.lang];
+      let html = '';
+
+      // Defs for gradients & filters
+      html += `
+        <defs>
+          <filter id="goldGlow_${targetSvgId}" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+          <linearGradient id="goldGrad_${targetSvgId}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffd175" />
+            <stop offset="50%" stop-color="#c9a86a" />
+            <stop offset="100%" stop-color="#8a6e38" />
+          </linearGradient>
+        </defs>
+      `;
+
+      // 1. Loop Chain Track
+      html += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" class="svg-chain" />`;
+      // Chain from centerpiece to crucifix
+      html += `<line x1="240" y1="330" x2="240" y2="520" class="svg-chain" />`;
+
+      // 2. Loop Beads: 5 Decades (10 beads each) + 4 Spacer Beads
+      // Decade 1: 102° to 154° (clockwise)
+      const decadeArcs = [
+        { d: 1, start: 104, end: 152, spacerDeg: 164 },
+        { d: 2, start: 176, end: 226, spacerDeg: 238 },
+        { d: 3, start: 250, end: 300, spacerDeg: 312 },
+        { d: 4, start: 324, end: 14,  spacerDeg: 26 },
+        { d: 5, start: 38,  end: 76,  spacerDeg: null } // returns to centerpiece
+      ];
+
+      decadeArcs.forEach(arc => {
+        const span = (arc.end >= arc.start) ? (arc.end - arc.start) : (arc.end + 360 - arc.start);
+        const step = span / 9;
+
+        for (let b = 1; b <= 10; b++) {
+          const deg = (arc.start + (b - 1) * step) % 360;
+          const pos = getPos(deg);
+          const beadId = `dec${arc.d}_bead_${b}`;
+          html += `
+            <circle id="${targetSvgId}_${beadId}" cx="${pos.x}" cy="${pos.y}" class="svg-bead svg-bead-small" data-part="${beadId}" data-decade="${arc.d}" data-bead="${b}">
+              <title>${db.labels.decade} ${arc.d} · ${db.labels.hailMary} ${b}</title>
+            </circle>
+          `;
+        }
+
+        // Spacer Bead (Our Father)
+        if (arc.spacerDeg !== null) {
+          const sPos = getPos(arc.spacerDeg);
+          const spacerId = `spacer_${arc.d + 1}`;
+          html += `
+            <circle id="${targetSvgId}_${spacerId}" cx="${sPos.x}" cy="${sPos.y}" class="svg-bead svg-bead-large" data-part="${spacerId}" data-decade="${arc.d + 1}">
+              <title>${db.labels.decade} ${arc.d + 1} · ${db.labels.ourFather}</title>
+            </circle>
+          `;
+        }
+      });
+
+      // 3. Centerpiece Medal at bottom of loop (240, 328)
+      html += `
+        <g id="${targetSvgId}_centerpiece" class="svg-bead" data-part="centerpiece">
+          <polygon points="230,318 250,318 240,336" class="svg-medal" />
+          <circle cx="240" cy="325" r="3.5" fill="#ffd175" />
+          <title>${STATE.lang === 'en' ? 'Centerpiece Medal: Hail Holy Queen & Litany' : 'Medalyon: Maghimaya Ka Rayna ug Litaniya'}</title>
+        </g>
+      `;
+
+      // 4. Drop Strand:
+      html += `
+        <circle id="${targetSvgId}_dropOurFather" cx="240" cy="475" class="svg-bead svg-bead-large" data-part="dropOurFather">
+          <title>${STATE.lang === 'en' ? '1st Large Bead: Our Father' : 'Unang Dakong Lubas: Amahan Namo'}</title>
+        </circle>
+      `;
+
+      // Start at the crucifix and work upward toward the medal.
+      [1, 2, 3].forEach(i => {
+        const y = 384 + (4 - i) * 21;
+        const part = `dropHailMary${i}`;
+        const virtue = STATE.lang === 'en' ? (i===1?'Faith':i===2?'Hope':'Charity') : (i===1?'Pagtuo':i===2?'Paglaum':'Gugma');
+        html += `
+          <circle id="${targetSvgId}_${part}" cx="240" cy="${y}" class="svg-bead svg-bead-small" data-part="${part}">
+            <title>${db.labels.hailMary} ${i} (${virtue})</title>
+          </circle>
+        `;
+      });
+
+      html += `
+        <rect id="${targetSvgId}_dropChain" x="235" y="367" width="10" height="10" rx="2" fill="#322b1e" stroke="var(--rosary-gold)" stroke-width="1.6" class="svg-bead" data-part="dropChain">
+          <title>${db.labels.gloryBe} & ${db.labels.fatima}</title>
+        </rect>
+      `;
+
+      // 5. Crucifix at (240, 502 to 570)
+      html += `
+        <g id="${targetSvgId}_crucifix" class="svg-bead" data-part="crucifix">
+          <!-- Cross upright -->
+          <rect x="234" y="495" width="12" height="74" rx="2" class="svg-crucifix" />
+          <!-- Cross beam -->
+          <rect x="214" y="512" width="52" height="11" rx="2" class="svg-crucifix" />
+          <!-- Corpus silhouette -->
+          <line x1="240" y1="508" x2="240" y2="550" stroke="#ffd175" stroke-width="2.5" />
+          <line x1="222" y1="517" x2="258" y2="517" stroke="#ffd175" stroke-width="2.5" />
+          <title>${STATE.lang === 'en' ? 'Crucifix: Sign of the Cross & Creed' : 'Krusipiho: Panguros ug Mitoo Ako'}</title>
+        </g>
+      `;
+
+      // 6. If not mini: Add Labeled Callout Badges & Pointer Lines
+      if (!isMini) {
+        const labels = [
+          { x: 340, y: 540, lx: 255, ly: 535, num: "①", text: STATE.lang === 'en' ? "Crucifix: Creed" : "Krus: Mitoo Ako", part: "crucifix" },
+          { x: 340, y: 475, lx: 252, ly: 475, num: "②", text: STATE.lang === 'en' ? "1st Our Father" : "Unang Amahan Namo", part: "dropOurFather" },
+          { x: 340, y: 426, lx: 250, ly: 426, num: "③", text: STATE.lang === 'en' ? "3 Hail Marys" : "3 ka Maghimaya", part: "dropHailMary1" },
+          { x: 340, y: 372, lx: 252, ly: 372, num: "④", text: db.labels.gloryBe, part: "dropChain" },
+          { x: 340, y: 326, lx: 252, ly: 326, num: "⑤", text: STATE.lang === 'en' ? "Centerpiece Medal" : "Medalyon sa Taliwala", part: "centerpiece" },
+          { x: 50,  y: 310, lx: 140, ly: 300, num: "⑥", text: STATE.lang === 'en' ? "Decade 1" : "Dekada 1", part: "dec1_intro" },
+          { x: 45,  y: 120, lx: 145, ly: 140, num: "⑦", text: STATE.lang === 'en' ? "Decade 2" : "Dekada 2", part: "dec2_intro" },
+          { x: 240, y: 24,  lx: 240, ly: 58,  num: "⑧", text: STATE.lang === 'en' ? "Decade 3" : "Dekada 3", part: "dec3_intro" },
+          { x: 425, y: 120, lx: 340, ly: 140, num: "⑨", text: STATE.lang === 'en' ? "Decade 4" : "Dekada 4", part: "dec4_intro" },
+          { x: 420, y: 280, lx: 340, ly: 270, num: "⑩", text: STATE.lang === 'en' ? "Decade 5" : "Dekada 5", part: "dec5_intro" }
+        ];
+
+        labels.forEach(lbl => {
+          html += `
+            <line x1="${lbl.x}" y1="${lbl.y}" x2="${lbl.lx}" y2="${lbl.ly}" stroke="rgba(201,168,106,0.5)" stroke-width="1" stroke-dasharray="2,2" />
+            <g class="svg-bead" data-part="${lbl.part}">
+              <rect x="${lbl.x - 55}" y="${lbl.y - 12}" width="110" height="24" class="svg-label-bg" />
+              <text x="${lbl.x}" y="${lbl.y + 4}" class="svg-label-text">
+                <tspan class="svg-label-num">${lbl.num}</tspan> ${lbl.text}
+              </text>
+            </g>
+          `;
+        });
+      }
+
+      svg.innerHTML = html;
+
+      // Attach click events on SVG elements
+      svg.querySelectorAll('[data-part]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const partId = el.getAttribute('data-part');
+          onDiagramPartSelected(partId);
+        });
+      });
+    }
+
+    /* Diagram Part Selected Handler */
+    function onDiagramPartSelected(partId) {
+      STATE.selectedPartId = partId;
+      const db = PRAYER_DATABASE[STATE.lang];
+
+      // Highlight in SVG
+      ['main-rosary-svg', 'mini-rosary-svg'].forEach(svgId => {
+        const svg = document.getElementById(svgId);
+        if (!svg) return;
+        svg.querySelectorAll('.svg-active-bead').forEach(b => b.classList.remove('svg-active-bead'));
+        const el = svg.querySelector(`[data-part="${partId}"]`) || document.getElementById(`${svgId}_${partId}`);
+        if (el) {
+          el.classList.add('svg-active-bead');
+        }
+      });
+
+      // Update Callout Box
+      const detailBox = document.getElementById('part-detail-box');
+      const titleEl = document.getElementById('part-detail-title');
+      const descEl = document.getElementById('part-detail-desc');
+      const badgeEl = document.getElementById('part-detail-badge');
+      const jumpBtnTxt = document.getElementById('part-jump-btn-txt');
+
+      let title = "Rosary Part";
+      let desc = "Prayer section";
+      let badge = "Part";
+      const targetStep = STATE.steps.findIndex(step => partId === "centerpiece"
+        ? step.id === "closingHailHolyQueen"
+        : step.diagramPart === partId || step.id === partId);
+
+      if (partId === 'crucifix') {
+        title = STATE.lang === 'en' ? "The Crucifix" : "Ang Krusipiho";
+        desc = STATE.lang === 'en' ? "Opening: Sign of the Cross and Apostles' Creed. Closing: Final Sign of the Cross." : "Pagsugod: Panguros ug Mitoo Ako. Pagtapos: Katapusang Panguros.";
+        badge = STATE.lang === 'en' ? "Opening / Creed" : "Panguros";
+      } else if (partId === 'dropOurFather') {
+        title = STATE.lang === 'en' ? "1st Large Bead" : "Unang Dakong Lubas";
+        desc = STATE.lang === 'en' ? "Our Father prayed for the intentions of the Holy Father." : "Amahan Namo nga i-ampo alang sa Santo Papa.";
+        badge = db.labels.ourFather;
+      } else if (partId.startsWith('dropHailMary')) {
+        title = STATE.lang === 'en' ? "Three Small Beads" : "Tulo ka Gagmayng Lubas";
+        desc = STATE.lang === 'en' ? "3 Hail Marys for the theological virtues of Faith, Hope, and Charity." : "3 ka Maghimaya Ka Maria alang sa Pagtuo, Paglaum, ug Gugma.";
+        badge = db.labels.hailMary;
+      } else if (partId === 'dropChain') {
+        title = STATE.lang === 'en' ? "Chain Gap" : "Dugtong sa Kadena";
+        desc = STATE.lang === 'en' ? "Glory Be, Fatima Prayer ('O my Jesus...'), and the Miraculous Medal Invocation." : "Himaya sa Amahan, Pag-ampo sa Fatima, ug Pag-ampo sa Milagrosang Medalya.";
+        badge = db.labels.fatima;
+      } else if (partId === 'centerpiece') {
+        title = STATE.lang === 'en' ? "Centerpiece Medal" : "Medalyon sa Taliwala";
+        desc = STATE.lang === 'en' ? "Connects the five decades. Closing: Hail Holy Queen, Litany of Loreto, Concluding Prayer, and the Memorare." : "Sumumpay sa lima ka dekada. Panapos: Maghimaya Ka Rayna, Litaniya, ug ang Memorare.";
+        badge = db.labels.hailHolyQueen;
+      } else if (partId.startsWith('spacer_')) {
+        const decNum = partId.split('_')[1];
+        title = `${db.labels.decade} ${decNum} · ${db.labels.ourFather}`;
+        desc = STATE.lang === 'en' ? `Large bead preceding Decade ${decNum}. Announce mystery then pray Our Father.` : `Dakong lubas sa dili pa ang Dekada ${decNum}. I-ampo ang Amahan Namo.`;
+        badge = db.labels.ourFather;
+      } else if (partId.startsWith('dec')) {
+        const match = partId.match(/dec(\d+)/);
+        const decNum = match ? match[1] : 1;
+        title = `${db.labels.decade} ${decNum}`;
+        desc = STATE.lang === 'en' ? `10 Hail Mary beads for Decade ${decNum}, followed by Glory Be, Fatima Prayer, and Miraculous Medal invocation.` : `10 ka Maghimaya Ka Maria alang sa Dekada ${decNum}, gisundan sa Himaya, Fatima, ug Milagrosa.`;
+        badge = `${db.labels.decade} ${decNum}`;
+      }
+
+      titleEl.textContent = title;
+      descEl.textContent = desc;
+      badgeEl.textContent = badge;
+      jumpBtnTxt.textContent = STATE.lang === 'en' ? "Jump to this Prayer" : "Ambak ngadto niining Pag-ampo";
+      detailBox.style.display = 'block';
+
+      // Setup jump button
+      document.getElementById('part-jump-action-btn').onclick = () => {
+        if (targetStep >= 0 && targetStep < STATE.steps.length) {
+          STATE.currentStepIndex = targetStep;
+          document.getElementById('mode-bead-btn').click();
+          renderBeadStep();
+          showToast(`Jumped to ${title}`);
+        }
+      };
+    }
+
+    /* Render Anatomy Breakdown List */
+    function renderAnatomyList() {
+      const listEl = document.getElementById('anatomy-list-items');
+      const db = PRAYER_DATABASE[STATE.lang];
+      listEl.innerHTML = '';
+
+      db.anatomyGuide.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'anatomy-item';
+        card.innerHTML = `
+          <div class="anatomy-num">${item.num}</div>
+          <div style="flex:1">
+            <h4 class="anatomy-title">${item.title} <span style="font-weight:400;color:var(--rosary-gold);font-size:0.8rem">· ${item.prayer}</span></h4>
+            <p class="anatomy-text">${item.desc}</p>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          // Map to part
+          if (item.num === '1') onDiagramPartSelected('crucifix');
+          else if (item.num === '2') onDiagramPartSelected('dropOurFather');
+          else if (item.num === '3') onDiagramPartSelected('dropHailMary1');
+          else if (item.num === '4') onDiagramPartSelected('dropChain');
+          else if (item.num === '5') onDiagramPartSelected('centerpiece');
+          else if (item.num === '6') onDiagramPartSelected('dec1_intro');
+          else if (item.num === '7') onDiagramPartSelected('dec2_intro');
+          else if (item.num === '8') onDiagramPartSelected('dec3_intro');
+          else if (item.num === '9') onDiagramPartSelected('dec4_intro');
+          else if (item.num === '10') onDiagramPartSelected('dec5_intro');
+          // Scroll up to SVG
+          document.getElementById('vector-diagram-container').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    /* Render current step in Bead Mode */
+    function renderBeadStep() {
+      if (STATE.currentStepIndex < 0) STATE.currentStepIndex = 0;
+      if (STATE.currentStepIndex >= STATE.steps.length) STATE.currentStepIndex = STATE.steps.length - 1;
+
+      const step = STATE.steps[STATE.currentStepIndex];
+      const db = PRAYER_DATABASE[STATE.lang];
+
+      // Update Section Header and Counter
+      document.getElementById('step-section-label').textContent = step.section;
+      document.getElementById('step-counter-label').textContent =
+        `${STATE.lang === 'en' ? 'Step' : 'Lakang'} ${STATE.currentStepIndex + 1} of ${STATE.steps.length}`;
+
+      // Update Mini Diagram active bead if active
+      if (step.diagramPart) {
+        ['mini-rosary-svg', 'main-rosary-svg'].forEach(svgId => {
+          const svg = document.getElementById(svgId);
+          if (!svg) return;
+          svg.querySelectorAll('.svg-active-bead').forEach(b => b.classList.remove('svg-active-bead'));
+          const el = svg.querySelector(`[data-part="${step.diagramPart}"]`) || document.getElementById(`${svgId}_${step.diagramPart}`);
+          if (el) el.classList.add('svg-active-bead');
+        });
+        document.getElementById('mini-tracker-status').textContent = `${step.context}`;
+      }
+
+      // Render Bead Track
+      const trackEl = document.getElementById('bead-dots-track');
+      trackEl.innerHTML = '';
+      if (step.totalBeads > 0) {
+        trackEl.style.display = 'flex';
+        for (let b = 1; b <= step.totalBeads; b++) {
+          const dot = document.createElement('button');
+          dot.className = 'bead-dot';
+          dot.textContent = b;
+          dot.setAttribute('aria-label', `Bead ${b}`);
+          if (b < step.beadIndex) {
+            dot.classList.add('completed');
+          } else if (b === step.beadIndex) {
+            dot.classList.add('current');
+          }
+          // Tap dot to jump
+          dot.addEventListener('click', () => {
+            const targetIdx = STATE.steps.findIndex((s) =>
+              s.decadeIndex === step.decadeIndex && s.beadIndex === b
+            );
+            if (targetIdx !== -1) {
+              STATE.currentStepIndex = targetIdx;
+              renderBeadStep();
+            }
+          });
+          trackEl.appendChild(dot);
+        }
+      } else {
+        trackEl.style.display = 'none';
+      }
+
+      // Render Prayer Content
+      const titleEl = document.getElementById('prayer-display-title');
+      const ctxEl = document.getElementById('prayer-display-context');
+      const bodyEl = document.getElementById('prayer-display-body');
+
+      ctxEl.textContent = step.context;
+
+      if (step.isAnnouncement) {
+        titleEl.textContent = `${db.labels.decade} ${step.decadeIndex}`;
+        bodyEl.innerHTML = `
+          <div class="line-block line-all">
+            <span class="role-badge badge-all">${db.labels.all} / ${db.labels.leader}</span>
+            <div class="line-text" style="font-weight:600;font-size:calc(1.3rem * var(--font-scale));color:var(--rosary-gold);margin-bottom:8px">
+              ${step.decadeTitle}
+            </div>
+            <div class="line-text" style="font-style:italic">
+              "${step.meditation}"
+            </div>
+          </div>
+        `;
+      } else if (step.isLitany) {
+        titleEl.textContent = db.labels.litanyTitle;
+        let litanyHtml = '<div class="litany-grid">';
+        db.litany.forEach((item) => {
+          litanyHtml += `
+            <div class="litany-row">
+              <span class="litany-invocation">${item.inv}</span>
+              <span class="litany-response">R. ${item.resp}</span>
+            </div>
+          `;
+        });
+        litanyHtml += '</div>';
+        bodyEl.innerHTML = litanyHtml;
+      } else {
+        const prayer = db.prayers[step.prayerKey];
+        titleEl.textContent = prayer.title;
+
+        let linesHtml = '';
+        prayer.lines.forEach(line => {
+          let roleClass = 'line-all';
+          let badgeClass = 'badge-all';
+          let roleLabel = db.labels.all;
+
+          if (line.role === 'leader') {
+            roleClass = 'line-leader';
+            badgeClass = 'badge-leader';
+            roleLabel = db.labels.leader;
+          } else if (line.role === 'response') {
+            roleClass = 'line-response';
+            badgeClass = 'badge-response';
+            roleLabel = db.labels.response;
+          }
+
+          // Apply Role Filter
+          let filterClass = '';
+          if (STATE.roleFilter === 'leader') {
+            if (line.role === 'response') filterClass = 'role-filtered-dim';
+            if (line.role === 'leader') filterClass = 'role-filtered-highlight';
+          } else if (STATE.roleFilter === 'response') {
+            if (line.role === 'leader') filterClass = 'role-filtered-dim';
+            if (line.role === 'response') filterClass = 'role-filtered-highlight';
+          }
+
+          linesHtml += `
+            <div class="line-block ${roleClass} ${filterClass}">
+              <span class="role-badge ${badgeClass}">${roleLabel}</span>
+              <div class="line-text">${line.text}</div>
+            </div>
+          `;
+        });
+        bodyEl.innerHTML = linesHtml;
+      }
+
+      // Update button labels on first/last steps
+      const prevBtn = document.getElementById('btn-prev-step');
+      const nextBtn = document.getElementById('btn-next-step');
+      prevBtn.disabled = STATE.currentStepIndex === 0;
+      prevBtn.style.opacity = STATE.currentStepIndex === 0 ? '0.35' : '1';
+
+      if (STATE.currentStepIndex === STATE.steps.length - 1) {
+        nextBtn.innerHTML = `<span>✓</span> ${STATE.lang === 'en' ? 'Finished' : 'Nahuman'}`;
+      } else {
+        nextBtn.innerHTML = `${STATE.lang === 'en' ? 'Next Bead' : 'Sunod'} <span>→</span>`;
+      }
+    }
+
+    /* Render Full Text View */
+    function renderFullTextView() {
+      const db = PRAYER_DATABASE[STATE.lang];
+      const myst = db.mysteries[STATE.mysteryKey];
+
+      // 1. Opening Prayers
+      const openingBody = document.getElementById('full-text-opening-body');
+      let openHtml = '';
+      const openKeys = ['signOfCross', 'creed', 'ourFather', 'hailMary', 'gloryBe', 'fatima', 'miraculousMedal'];
+      openKeys.forEach(k => {
+        const prayer = db.prayers[k];
+        openHtml += `<div style="margin-bottom:14px;"><h4 style="color:var(--rosary-gold);margin-bottom:6px;font-size:0.95rem">${k === 'hailMary' ? '3× ' : ''}${prayer.title}</h4>`;
+        prayer.lines.forEach(l => {
+          const isL = l.role === 'leader';
+          const isR = l.role === 'response';
+          const badge = isL ? db.labels.leader : isR ? db.labels.response : db.labels.all;
+          const badgeCls = isL ? 'badge-leader' : isR ? 'badge-response' : 'badge-all';
+          openHtml += `
+            <div class="line-block ${isL ? 'line-leader' : isR ? 'line-response' : 'line-all'}">
+              <span class="role-badge ${badgeCls}">${badge}</span>
+              <div class="line-text">${l.text}</div>
+            </div>`;
+        });
+        openHtml += `</div>`;
+      });
+      openingBody.innerHTML = openHtml;
+
+      // 2. Decades
+      const decadesContainer = document.getElementById('full-text-decades-container');
+      let decHtml = '';
+      myst.decades.forEach((dec, idx) => {
+        decHtml += `
+          <article class="text-section-card">
+            <div class="text-section-header">
+              <h3 class="text-section-title">${db.labels.decade} ${idx + 1}: ${dec.title}</h3>
+              <span class="prayer-context-badge">${idx + 1} / 5</span>
+            </div>
+            <p style="font-style:italic;color:var(--ivory-dim);margin-bottom:16px;font-family:var(--font-text);font-size:1.15rem">"${dec.meditation}"</p>
+            <div style="margin-bottom:12px">
+              <div class="line-block line-leader">
+                <span class="role-badge badge-leader">${db.labels.leader}</span>
+                <div class="line-text"><strong>${db.labels.ourFather}:</strong> ${db.prayers.ourFather.lines[0].text}</div>
+              </div>
+              <div class="line-block line-response">
+                <span class="role-badge badge-response">${db.labels.response}</span>
+                <div class="line-text">${db.prayers.ourFather.lines[1].text}</div>
+              </div>
+            </div>
+            <div style="margin-bottom:12px">
+              <div class="line-block line-leader">
+                <span class="role-badge badge-leader">${db.labels.leader}</span>
+                <div class="line-text"><strong>10× ${db.labels.hailMary}:</strong> ${db.prayers.hailMary.lines[0].text}</div>
+              </div>
+              <div class="line-block line-response">
+                <span class="role-badge badge-response">${db.labels.response}</span>
+                <div class="line-text">${db.prayers.hailMary.lines[1].text}</div>
+              </div>
+            </div>
+            <div style="margin-bottom:12px">
+              <div class="line-block line-leader">
+                <span class="role-badge badge-leader">${db.labels.leader}</span>
+                <div class="line-text"><strong>${db.labels.gloryBe}:</strong> ${db.prayers.gloryBe.lines[0].text}</div>
+              </div>
+              <div class="line-block line-response">
+                <span class="role-badge badge-response">${db.labels.response}</span>
+                <div class="line-text">${db.prayers.gloryBe.lines[1].text}</div>
+              </div>
+            </div>
+            <div class="line-block line-all" style="margin-bottom:12px">
+              <span class="role-badge badge-all">${db.labels.all}</span>
+              <div class="line-text"><strong>${db.labels.fatima}:</strong> ${db.prayers.fatima.lines[0].text}</div>
+            </div>
+            <div style="margin-bottom:4px">
+              <div class="line-block line-leader">
+                <span class="role-badge badge-leader">${db.labels.leader}</span>
+                <div class="line-text">${db.prayers.miraculousMedal.lines[0].text}</div>
+              </div>
+              <div class="line-block line-response">
+                <span class="role-badge badge-response">${db.labels.response}</span>
+                <div class="line-text">${db.prayers.miraculousMedal.lines[1].text}</div>
+              </div>
+            </div>
+          </article>
+        `;
+      });
+      decadesContainer.innerHTML = decHtml;
+
+      // 3. Closing Prayers
+      const closingBody = document.getElementById('full-text-closing-body');
+      let closeHtml = '';
+
+      // Hail Holy Queen
+      closeHtml += `
+        <div style="margin-bottom:16px;">
+          <h4 style="color:var(--rosary-gold);margin-bottom:8px;font-size:0.95rem">${db.prayers.hailHolyQueen.title}</h4>
+          <div class="line-block line-all">
+            <span class="role-badge badge-all">${db.labels.all}</span>
+            <div class="line-text">${db.prayers.hailHolyQueen.lines[0].text}</div>
+          </div>
+          <div class="line-block line-leader">
+            <span class="role-badge badge-leader">${db.labels.leader}</span>
+            <div class="line-text">${db.prayers.hailHolyQueen.lines[1].text}</div>
+          </div>
+          <div class="line-block line-response">
+            <span class="role-badge badge-response">${db.labels.response}</span>
+            <div class="line-text">${db.prayers.hailHolyQueen.lines[2].text}</div>
+          </div>
+        </div>
+      `;
+
+      // Litany
+      closeHtml += `
+        <div style="margin-bottom:16px;">
+          <h4 style="color:var(--rosary-gold);margin-bottom:8px;font-size:0.95rem">${db.labels.litanyTitle}</h4>
+          <div class="litany-grid">
+      `;
+      db.litany.forEach(item => {
+        closeHtml += `
+          <div class="litany-row">
+            <span class="litany-invocation">${item.inv}</span>
+            <span class="litany-response">R. ${item.resp}</span>
+          </div>`;
+      });
+      closeHtml += `</div></div>`;
+
+      // Concluding prayer
+      closeHtml += `
+        <div style="margin-bottom:16px;">
+          <h4 style="color:var(--rosary-gold);margin-bottom:8px;font-size:0.95rem">${db.prayers.concludingPrayer.title}</h4>
+          <div class="line-block line-leader">
+            <span class="role-badge badge-leader">${db.labels.leader}</span>
+            <div class="line-text">${db.prayers.concludingPrayer.lines[0].text}</div>
+          </div>
+          <div class="line-block line-all">
+            <span class="role-badge badge-all">${db.labels.all}</span>
+            <div class="line-text">${db.prayers.concludingPrayer.lines[1].text}</div>
+          </div>
+        </div>
+      `;
+
+      // Memorare
+      closeHtml += `
+        <div style="margin-bottom:16px;">
+          <h4 style="color:var(--rosary-gold);margin-bottom:8px;font-size:0.95rem">${db.prayers.memorare.title}</h4>
+          <div class="line-block line-all">
+            <span class="role-badge badge-all">${db.labels.all}</span>
+            <div class="line-text">${db.prayers.memorare.lines[0].text}</div>
+          </div>
+        </div>
+      `;
+
+      // Final Sign of Cross
+      closeHtml += `
+        <div>
+          <h4 style="color:var(--rosary-gold);margin-bottom:8px;font-size:0.95rem">${db.prayers.signOfCross.title}</h4>
+          <div class="line-block line-all">
+            <span class="role-badge badge-all">${db.labels.all}</span>
+            <div class="line-text">${db.prayers.signOfCross.lines[0].text}</div>
+          </div>
+        </div>
+      `;
+
+      closingBody.innerHTML = closeHtml;
+    }
+
+    /* Populate Jump Menu Modal */
+    function populateJumpMenu() {
+      const listEl = document.getElementById('jump-list-items');
+      const db = PRAYER_DATABASE[STATE.lang];
+      const myst = db.mysteries[STATE.mysteryKey];
+
+      listEl.innerHTML = '';
+
+      const jumpTargets = [
+        { label: `🌟 ${db.labels.opening}`, stepIdx: 0 },
+        ...myst.decades.map((decade, index) => ({
+          label: `${db.labels.decade} ${index + 1}: ${decade.title}`,
+          stepIdx: STATE.steps.findIndex(step => step.id === `dec${index + 1}_intro`)
+        })),
+        { label: db.labels.hailHolyQueen, stepIdx: STATE.steps.findIndex(step => step.id === 'closingHailHolyQueen') },
+        { label: db.labels.litanyTitle, stepIdx: STATE.steps.findIndex(step => step.id === 'closingLitany') },
+        { label: db.labels.memorare, stepIdx: STATE.steps.findIndex(step => step.id === 'closingMemorare') }
+      ];
+
+      jumpTargets.forEach(target => {
+        const item = document.createElement('a');
+        item.className = 'jump-item';
+        item.href = '#';
+        item.innerHTML = `<span>${target.label}</span> <span>→</span>`;
+        item.addEventListener('click', (e) => {
+          e.preventDefault();
+          STATE.currentStepIndex = target.stepIdx;
+          document.getElementById('mode-bead-btn').click();
+          renderBeadStep();
+          closeJumpModal();
+          document.getElementById('current-prayer-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        listEl.appendChild(item);
+      });
+    }
+
+    /* Update Mystery UI elements */
+    function updateMysteryUI() {
+      const db = PRAYER_DATABASE[STATE.lang];
+      const myst = db.mysteries[STATE.mysteryKey];
+
+      document.getElementById('current-mystery-heading').textContent = myst.name;
+      document.getElementById('day-of-week-text').textContent = myst.subtitle;
+      document.getElementById('mystery-select').value = STATE.mysteryKey;
+
+      document.getElementById('diagram-heading').textContent = db.labels.diagramTitle;
+      document.getElementById('diagram-subheading').textContent = db.labels.diagramSubtitle;
+
+      buildBeadSteps();
+      renderBeadStep();
+      renderRosarySvg('main-rosary-svg', false);
+      renderRosarySvg('mini-rosary-svg', true);
+      renderAnatomyList();
+      renderFullTextView();
+      populateJumpMenu();
+    }
+
+    /* Toast Helper */
+    function showToast(text) {
+      const toast = document.getElementById('toast-msg');
+      document.getElementById('toast-text').textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+
+    /* Screen Wake Lock API */
+    async function toggleWakeLock() {
+      const btn = document.getElementById('wake-lock-btn');
+      const label = document.getElementById('wake-label');
+
+      if (!('wakeLock' in navigator)) {
+        showToast('Screen Wake Lock is not supported on this browser.');
+        return;
+      }
+
+      if (STATE.wakeLock !== null) {
+        STATE.wakeLock.release();
+        STATE.wakeLock = null;
+        btn.classList.remove('active');
+        label.textContent = 'Stay Awake';
+        showToast('Screen wake lock released.');
+      } else {
+        try {
+          STATE.wakeLock = await navigator.wakeLock.request('screen');
+          btn.classList.add('active');
+          label.textContent = 'Screen Awake';
+          showToast('🔆 Screen will stay awake during prayer.');
+
+          STATE.wakeLock.addEventListener('release', () => {
+            STATE.wakeLock = null;
+            btn.classList.remove('active');
+            label.textContent = 'Stay Awake';
+          });
+        } catch (err) {
+          showToast('Could not activate wake lock: ' + err.message);
+        }
+      }
+    }
+
+    /* Copy to Messenger / GC */
+    function copyForMessenger() {
+      const db = PRAYER_DATABASE[STATE.lang];
+      const myst = db.mysteries[STATE.mysteryKey];
+
+      let text = `📿 SAN VICENTE CHOIR — HOLY ROSARY GUIDE\n`;
+      text += `${myst.name} (${myst.subtitle})\n\n`;
+
+      text += `MEDITATIONS:\n`;
+      myst.decades.forEach((d, i) => {
+        text += `${i + 1}. ${d.title}\n   "${d.meditation}"\n`;
+      });
+
+      text += `\nAFTER EACH FATIMA PRAYER:\n`;
+      text += `Leader: "${db.prayers.miraculousMedal.lines[0].text}"\n`;
+      text += `Response: "${db.prayers.miraculousMedal.lines[1].text}"\n\n`;
+
+      text += `CONCLUDING PRAYER: THE MEMORARE\n`;
+      text += `"${db.prayers.memorare.lines[0].text}"\n\n`;
+      text += `Open the interactive guide & diagram: ${location.origin}${location.pathname}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('📋 Copied to clipboard! Ready to paste into Messenger.');
+        }).catch(() => {
+          fallbackCopyText(text);
+        });
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Copied to clipboard! Ready to paste into Messenger.');
+      } catch (e) {
+        showToast('Failed to copy text.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* Jump Modal controls */
+    function openJumpModal() {
+      document.getElementById('jump-modal').classList.add('open');
+      document.getElementById('jump-modal').setAttribute('aria-hidden', 'false');
+    }
+    function closeJumpModal() {
+      document.getElementById('jump-modal').classList.remove('open');
+      document.getElementById('jump-modal').setAttribute('aria-hidden', 'true');
+    }
+
+    /* Lightbox Modal controls */
+    function openLightboxModal() {
+      document.getElementById('lightbox-modal').classList.add('open');
+      document.getElementById('lightbox-modal').setAttribute('aria-hidden', 'false');
+    }
+    function closeLightboxModal() {
+      document.getElementById('lightbox-modal').classList.remove('open');
+      document.getElementById('lightbox-modal').setAttribute('aria-hidden', 'true');
+    }
+
+    /* ── EVENT LISTENERS & INITIALIZATION ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Set initial mystery based on day of week
+      STATE.mysteryKey = getTodayMysteryKey();
+
+      // 2. Set font scale from storage
+      document.documentElement.style.setProperty('--font-scale', STATE.fontScale);
+
+      // 3. Language button init
+      const langBtn = document.getElementById('lang-toggle-btn');
+      const langLabel = document.getElementById('lang-label');
+      langLabel.textContent = STATE.lang === 'en' ? 'English' : 'Bisaya';
+
+      langBtn.addEventListener('click', () => {
+        STATE.lang = STATE.lang === 'en' ? 'ceb' : 'en';
+        localStorage.setItem('svc-rosary-lang', STATE.lang);
+        langLabel.textContent = STATE.lang === 'en' ? 'English' : 'Bisaya';
+        showToast(STATE.lang === 'en' ? 'Language switched to English' : 'Gibalhin sa Binisaya');
+        updateMysteryUI();
+      });
+
+      // 4. Mystery selector
+      const mysterySelect = document.getElementById('mystery-select');
+      mysterySelect.addEventListener('change', (e) => {
+        STATE.mysteryKey = e.target.value;
+        STATE.currentStepIndex = 0;
+        updateMysteryUI();
+        showToast('Mystery changed');
+      });
+
+      // 5. Mode Switcher (Bead vs Diagram vs Full Text)
+      const beadBtn = document.getElementById('mode-bead-btn');
+      const diagramBtn = document.getElementById('mode-diagram-btn');
+      const textBtn = document.getElementById('mode-text-btn');
+
+      const beadView = document.getElementById('bead-view');
+      const diagramView = document.getElementById('diagram-view');
+      const textView = document.getElementById('text-view');
+      const footerNav = document.getElementById('bead-nav-footer');
+
+      function setActiveMode(mode) {
+        STATE.viewMode = mode;
+        [beadBtn, diagramBtn, textBtn].forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        beadView.style.display = 'none';
+        diagramView.style.display = 'none';
+        textView.style.display = 'none';
+        footerNav.style.display = 'none';
+
+        if (mode === 'bead') {
+          beadBtn.classList.add('active');
+          beadBtn.setAttribute('aria-selected', 'true');
+          beadView.style.display = 'flex';
+          footerNav.style.display = 'flex';
+          renderBeadStep();
+        } else if (mode === 'diagram') {
+          diagramBtn.classList.add('active');
+          diagramBtn.setAttribute('aria-selected', 'true');
+          diagramView.style.display = 'flex';
+          renderRosarySvg('main-rosary-svg', false);
+        } else if (mode === 'text') {
+          textBtn.classList.add('active');
+          textBtn.setAttribute('aria-selected', 'true');
+          textView.style.display = 'flex';
+          renderFullTextView();
+        }
+      }
+
+      beadBtn.addEventListener('click', () => setActiveMode('bead'));
+      diagramBtn.addEventListener('click', () => setActiveMode('diagram'));
+      textBtn.addEventListener('click', () => setActiveMode('text'));
+
+      // Diagram Sub-tab controls (Vector vs Poster)
+      const subtabVectorBtn = document.getElementById('subtab-vector-btn');
+      const subtabPosterBtn = document.getElementById('subtab-poster-btn');
+      const vectorContainer = document.getElementById('vector-diagram-container');
+      const posterContainer = document.getElementById('poster-diagram-container');
+
+      subtabVectorBtn.addEventListener('click', () => {
+        subtabVectorBtn.classList.add('active');
+        subtabPosterBtn.classList.remove('active');
+        vectorContainer.style.display = 'block';
+        posterContainer.style.display = 'none';
+        renderRosarySvg('main-rosary-svg', false);
+      });
+
+      subtabPosterBtn.addEventListener('click', () => {
+        subtabPosterBtn.classList.add('active');
+        subtabVectorBtn.classList.remove('active');
+        vectorContainer.style.display = 'none';
+        posterContainer.style.display = 'flex';
+      });
+
+      // Mini Diagram toggle in Step-by-Step mode
+      const toggleMiniBtn = document.getElementById('toggle-mini-diagram-btn');
+      const miniWrap = document.getElementById('mini-diagram-wrap');
+      const miniBtnTxt = document.getElementById('mini-diagram-btn-txt');
+      const miniCaret = document.getElementById('mini-diagram-caret');
+
+      toggleMiniBtn.addEventListener('click', () => {
+        STATE.showMiniDiagram = !STATE.showMiniDiagram;
+        toggleMiniBtn.setAttribute('aria-expanded', String(STATE.showMiniDiagram));
+        miniWrap.style.display = STATE.showMiniDiagram ? 'block' : 'none';
+        miniBtnTxt.textContent = STATE.showMiniDiagram ? 'Hide Rosary Visual Tracker' : 'Show Rosary Visual Tracker';
+        miniCaret.textContent = STATE.showMiniDiagram ? '▲' : '▼';
+        if (STATE.showMiniDiagram) {
+          renderRosarySvg('mini-rosary-svg', true);
+          renderBeadStep();
+        }
+      });
+
+      // Poster zoom & lightbox
+      document.getElementById('poster-img-container').addEventListener('click', openLightboxModal);
+      document.getElementById('lightbox-modal-close').addEventListener('click', closeLightboxModal);
+      document.getElementById('lightbox-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'lightbox-modal') closeLightboxModal();
+      });
+
+      // 6. Navigation Buttons (Prev / Next)
+      document.getElementById('btn-prev-step').addEventListener('click', () => {
+        if (STATE.currentStepIndex > 0) {
+          STATE.currentStepIndex--;
+          renderBeadStep();
+        }
+      });
+
+      document.getElementById('btn-next-step').addEventListener('click', () => {
+        if (STATE.currentStepIndex < STATE.steps.length - 1) {
+          STATE.currentStepIndex++;
+          renderBeadStep();
+        } else {
+          showToast('🎉 Rosary complete! God bless you.');
+        }
+      });
+
+      // Keyboard left/right arrows for bead stepping
+      window.addEventListener('keydown', (e) => {
+        if (STATE.viewMode !== 'bead') return;
+        if (e.key === 'ArrowRight' || e.key === 'Space') {
+          if (document.activeElement.tagName !== 'SELECT' && document.activeElement.tagName !== 'BUTTON') {
+            e.preventDefault();
+            document.getElementById('btn-next-step').click();
+          }
+        } else if (e.key === 'ArrowLeft') {
+          if (document.activeElement.tagName !== 'SELECT' && document.activeElement.tagName !== 'BUTTON') {
+            e.preventDefault();
+            document.getElementById('btn-prev-step').click();
+          }
+        }
+      });
+
+      // 7. Role Filter Buttons
+      const roleBtns = document.querySelectorAll('.role-btn');
+      roleBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          roleBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          STATE.roleFilter = btn.dataset.roleFilter;
+          renderBeadStep();
+        });
+      });
+
+      // 8. Font Size controls
+      document.getElementById('font-inc-btn').addEventListener('click', () => {
+        if (STATE.fontScale < 1.35) {
+          STATE.fontScale = Math.round((STATE.fontScale + 0.1) * 100) / 100;
+          document.documentElement.style.setProperty('--font-scale', STATE.fontScale);
+          localStorage.setItem('svc-rosary-font-scale', STATE.fontScale);
+          showToast(`Font size: ${Math.round(STATE.fontScale * 100)}%`);
+        }
+      });
+
+      document.getElementById('font-dec-btn').addEventListener('click', () => {
+        if (STATE.fontScale > 0.85) {
+          STATE.fontScale = Math.round((STATE.fontScale - 0.1) * 100) / 100;
+          document.documentElement.style.setProperty('--font-scale', STATE.fontScale);
+          localStorage.setItem('svc-rosary-font-scale', STATE.fontScale);
+          showToast(`Font size: ${Math.round(STATE.fontScale * 100)}%`);
+        }
+      });
+
+      // 9. Jump Menu Modal
+      document.getElementById('btn-jump-menu').addEventListener('click', openJumpModal);
+      document.getElementById('jump-modal-close').addEventListener('click', closeJumpModal);
+      document.getElementById('jump-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'jump-modal') closeJumpModal();
+      });
+
+      // 10. Wake Lock & Messenger Copy
+      document.getElementById('wake-lock-btn').addEventListener('click', toggleWakeLock);
+      document.getElementById('copy-messenger-btn').addEventListener('click', copyForMessenger);
+
+      // Re-acquire wake lock if page was hidden and restored
+      document.addEventListener('visibilitychange', async () => {
+        if (STATE.wakeLock !== null && document.visibilityState === 'visible') {
+          try {
+            STATE.wakeLock = await navigator.wakeLock.request('screen');
+          } catch(e) {}
+        }
+      });
+
+      // Initial Build & Render
+      updateMysteryUI();
+    });
+  </script>
+</body>
+</html>
