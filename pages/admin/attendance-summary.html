@@ -615,6 +615,8 @@
               <span id="pub-meta-text"></span>
             </div>
 
+            <p style="font-size:var(--text-sm);margin-bottom:12px">This draft uses services and practices only. Opening the page or changing dates recalculates names and replaces manual edits. Publish to change the dashboard.</p>
+            <p id="recog-summary" role="status" style="margin-bottom:12px"></p>
             <!-- Recognition Editor Form -->
             <div id="recog-editor-panel" style="display:block">
               <!-- Step 1: Recognition Scope & Date Range -->
@@ -728,7 +730,7 @@
             <div id="admin-tier-1-wrap" style="display:none">
               <div class="gratitude-section-label">Steady Servers This Period</div>
               <div class="gratitude-tier-box gratitude-tier-1">
-                <span class="gratitude-tier-subtitle">80%+ attendance across recorded events</span>
+                <span class="gratitude-tier-subtitle">80%+ attendance across services and practices</span>
                 <div class="gratitude-names" id="admin-tier-1-names"></div>
               </div>
             </div>
@@ -737,7 +739,7 @@
             <div id="admin-tier-2-wrap" style="display:none">
               <div class="gratitude-section-label">Salamat sa Inyong Pagpadayon</div>
               <div class="gratitude-tier-box gratitude-tier-2">
-                <span class="gratitude-tier-subtitle">50% to under 80% attendance across recorded events</span>
+                <span class="gratitude-tier-subtitle">50% to under 80% attendance across services and practices</span>
                 <div class="gratitude-names-sub" id="admin-tier-2-names"></div>
               </div>
             </div>
@@ -940,10 +942,7 @@
       let availableMonths = [];
 
       let rows = [];          // computed per-member summary rows
-      let steadyServers = []; // members with rate >= 80%
-      let consistentServers = []; // members with 50% <= rate < 80%
       let dateRangeLabel = '';
-      let sectionStats = [];  // voice section standings
       let currentMonthEvents = 0;
       let currentChoirAvg = 0;
 
@@ -959,9 +958,8 @@
       let filterSearch    = '';
 
       // Recognition Publisher State
-      let currentRecogId = null;
-      let currentRecogPublished = false;
       let currentRecogData = null;
+      let recognition = null;
 
       // ── Fetch & Init ───────────────────────────────────────────
       async function loadData() {
@@ -1055,6 +1053,7 @@
 
         statsEl.style.display   = 'grid';
         filterEl.style.display  = 'flex';
+        pubmatBtn.disabled = copyBtn.disabled = true;
         pubmatBtn.style.display = 'inline-flex';
         copyBtn.style.display   = 'inline-flex';
         csvBtn.style.display    = 'inline-flex';
@@ -1128,14 +1127,13 @@
 
       // ── Recalculate Recognition Tiers from Date Range ─────────
       function recalculateRecognitionTiers(sDate, eDate) {
-        const recogRecords = rawRecords.filter(r => {
-          const d = eventDateMap[r.event_id];
-          if (sDate && d && d < sDate) return false;
-          if (eDate && d && d > eDate) return false;
-          return true;
-        });
-
-        const activeList = summarize(rawProfiles, recogRecords).members
+        const validDates = sDate && eDate && sDate <= eDate;
+        const recogRecords = validDates ? rawRecords.filter(({ events }) =>
+          events.event_date >= sDate && events.event_date <= eDate &&
+          ['service', 'practice'].includes(events.event_category || 'service')
+        ) : [];
+        const summary = summarize(rawProfiles, recogRecords);
+        const activeList = summary.members
           .filter(s => s.total > 0)
           .map(({ id, full_name, voice_part, present, total, rate }) => ({
             id, full_name, voice_part, present, total, rate
@@ -1145,16 +1143,25 @@
         const tier1 = activeList.filter(s => s.rate >= 80.0);
         const tier2 = activeList.filter(s => s.rate >= 50.0 && s.rate < 80.0);
 
-        steadyServers = tier1;
-        consistentServers = tier2;
-        dateRangeLabel = formatDateRangeLabel(sDate, eDate);
+        recognition = {
+          start: sDate, end: eDate, eventCount: summary.eventCount, logged: activeList.length,
+          average: activeList.length ? activeList.reduce((sum, m) => sum + m.rate, 0) / activeList.length : 0,
+          sections: calculateSections(summary.members)
+        };
+        dateRangeLabel = validDates ? formatDateRangeLabel(sDate, eDate) : '';
+        document.getElementById('recog-summary').textContent = validDates
+          ? recognition.eventCount + ' services and practices | ' + recognition.logged + ' members logged | ' + recognition.average.toFixed(1) + '% choir average'
+          : 'Select both dates with the start on or before the end.';
+        for (const id of ['btn-confirm-publish', 'btn-copy-gc', 'btn-view-pubmat']) {
+          document.getElementById(id).disabled = !validDates || !recognition.logged;
+        }
 
         // Update publisher form fields
         document.getElementById('recog-start-date').value = sDate || '';
         document.getElementById('recog-end-date').value = eDate || '';
         document.getElementById('recog-period-label').value = dateRangeLabel;
-        document.getElementById('recog-tier-1-text').value = tier1.map(m => m.full_name).join(', ');
-        document.getElementById('recog-tier-2-text').value = tier2.map(m => m.full_name).join(', ');
+        document.getElementById('recog-tier-1-text').value = tier1.map(m => m.full_name).join('\n');
+        document.getElementById('recog-tier-2-text').value = tier2.map(m => m.full_name).join('\n');
         document.getElementById('tier-1-count-badge').textContent = `${tier1.length} members`;
         document.getElementById('tier-2-count-badge').textContent = `${tier2.length} members`;
 
@@ -1166,7 +1173,9 @@
       function parseNamesList(text) {
         if (!text) return [];
         return text
-          .split(/[\n,]+/)
+          .split(/\n/)
+          .flatMap(line => rawProfiles.some(p => p.full_name.toLowerCase() === line.trim().toLowerCase())
+            ? [line] : line.split(','))
           .map(s => s.trim())
           .filter(Boolean)
           .map(name => {
@@ -1180,94 +1189,53 @@
       }
 
       // ── Load Active Recognition from Supabase ─────────────────
+      function showPublication(data) {
+        currentRecogData = data;
+        const live = data?.is_published;
+        const badge = document.getElementById('pub-status-badge');
+        badge.className = live ? 'badge badge-present' : 'badge badge-absent';
+        badge.textContent = live ? 'Live on Member Dashboard' : 'Not Published';
+        document.getElementById('pub-meta-bar').style.display = live ? 'block' : 'none';
+        document.getElementById('pub-meta-text').textContent = live ? 'Live period: ' + data.period_label : '';
+        document.getElementById('btn-unpublish').style.display = live ? 'inline-flex' : 'none';
+      }
+
       async function loadActiveRecognition() {
-        const pubCard    = document.getElementById('recog-publisher-card');
-        const badge      = document.getElementById('pub-status-badge');
-        const metaBar    = document.getElementById('pub-meta-bar');
-        const metaText   = document.getElementById('pub-meta-text');
-        const unpubBtn   = document.getElementById('btn-unpublish');
-        const confirmBtn = document.getElementById('btn-confirm-publish');
-
-        pubCard.style.display = 'block';
-
-        try {
-          const { data, error } = await supabase
-            .from('monthly_recognitions')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
-          if (!error && data) {
-            currentRecogId = data.id;
-            currentRecogPublished = Boolean(data.is_published);
-            currentRecogData = data;
-
-            document.getElementById('recog-start-date').value = data.start_date || '';
-            document.getElementById('recog-end-date').value = data.end_date || '';
-            document.getElementById('recog-period-label').value = data.period_label || '';
-            dateRangeLabel = data.period_label || '';
-
-            const t1 = (data.steady_servers || []).map(m => typeof m === 'string' ? m : m.full_name);
-            const t2 = (data.consistent_servers || []).map(m => typeof m === 'string' ? m : m.full_name);
-            document.getElementById('recog-tier-1-text').value = t1.join(', ');
-            document.getElementById('recog-tier-2-text').value = t2.join(', ');
-            document.getElementById('tier-1-count-badge').textContent = `${t1.length} members`;
-            document.getElementById('tier-2-count-badge').textContent = `${t2.length} members`;
-
-            if (data.affirmation_quote) document.getElementById('recog-quote-text').value = data.affirmation_quote;
-            if (data.motto) document.getElementById('recog-motto-text').value = data.motto;
-
-            steadyServers = data.steady_servers || [];
-            consistentServers = data.consistent_servers || [];
-
-            if (currentRecogPublished) {
-              badge.className = 'badge badge-present';
-              badge.textContent = '🟢 Live on Member Dashboard';
-              metaBar.style.display = 'block';
-              const pDate = new Date(data.published_at || data.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-              metaText.textContent = `Published and visible to all members on their dashboard (Last published: ${pDate}).`;
-              unpubBtn.style.display = 'inline-flex';
-              confirmBtn.innerHTML = '<span>✓</span> Update Published Recognition';
-            } else {
-              badge.className = 'badge badge-absent';
-              badge.textContent = '⚪ Not Published (Hidden from Members)';
-              metaBar.style.display = 'none';
-              unpubBtn.style.display = 'none';
-              confirmBtn.innerHTML = '<span>✓</span> Confirm &amp; Publish to Dashboard';
-            }
-
-            renderGratitudeSection();
-            return;
-          }
-        } catch (err) {
-          console.warn('Could not query monthly_recognitions:', err);
+        const { data, error } = await supabase.from('monthly_recognitions')
+          .select('id,is_published,start_date,end_date,period_label,affirmation_quote,motto')
+          .order('is_published', { ascending: false })
+          .order('published_at', { ascending: false, nullsFirst: false })
+          .limit(1).maybeSingle();
+        document.getElementById('recog-publisher-card').style.display = 'block';
+        if (error) {
+          document.getElementById('pub-status-badge').textContent = 'Cannot verify publication. Reload to retry.';
+          document.getElementById('recog-editor-panel').inert = true;
+          return;
         }
+        showPublication(data);
+        if (data?.affirmation_quote != null) document.getElementById('recog-quote-text').value = data.affirmation_quote;
+        if (data?.motto) document.getElementById('recog-motto-text').value = data.motto;
+        const month = filterMonth || new Date().toISOString().slice(0, 7);
+        const [year, number] = month.split('-');
+        const last = new Date(Number(year), Number(number), 0).getDate();
+        if (data?.start_date && data.end_date) {
+          recalculateRecognitionTiers(data.start_date, data.end_date);
+          document.getElementById('recog-period-label').value = data.period_label;
+          renderGratitudeSection();
+        } else {
+          recalculateRecognitionTiers(month + '-01', month + '-' + last);
+        }
+      }
 
-        // If no record exists yet, initialize default date range based on latest month
-        const currentYm = new Date().toISOString().slice(0, 7);
-        const [yr, mo] = currentYm.split('-');
-        const lastDay = new Date(Number(yr), Number(mo), 0).getDate();
-        const sDate = `${currentYm}-01`;
-        const eDate = `${currentYm}-${String(lastDay).padStart(2, '0')}`;
-        recalculateRecognitionTiers(sDate, eDate);
-
-        badge.className = 'badge badge-absent';
-        badge.textContent = '⚪ Not Published (Hidden from Members)';
-        metaBar.style.display = 'none';
-        unpubBtn.style.display = 'none';
-        confirmBtn.innerHTML = '<span>✓</span> Confirm &amp; Publish to Dashboard';
+      function setPublishing(busy) {
+        document.getElementById('recog-editor-panel').inert = busy;
+        document.getElementById('btn-unpublish').disabled = busy;
+        document.getElementById('btn-confirm-publish').textContent = busy ? 'Saving...' : 'Confirm & Publish to Dashboard';
       }
 
       // ── Publish / Update Recognition ─────────────────────────
       async function publishRecognition() {
-        const btn = document.getElementById('btn-confirm-publish');
-        const badge = document.getElementById('pub-status-badge');
-        const metaBar = document.getElementById('pub-meta-bar');
-        const metaText = document.getElementById('pub-meta-text');
-        const unpubBtn = document.getElementById('btn-unpublish');
-
-        const periodLabel = document.getElementById('recog-period-label').value.trim() || 'CURRENT PERIOD';
+        const periodLabel = document.getElementById('recog-period-label').value.trim() || dateRangeLabel;
         const sDate = document.getElementById('recog-start-date').value || null;
         const eDate = document.getElementById('recog-end-date').value || null;
         const t1Text = document.getElementById('recog-tier-1-text').value;
@@ -1278,20 +1246,27 @@
         const steady = parseNamesList(t1Text);
         const consistent = parseNamesList(t2Text);
 
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;display:inline-block"></span> Publishing…';
-
+        if (!recognition?.logged || sDate !== recognition.start || eDate !== recognition.end) {
+          return alert('Recalculate a valid period with recorded services or practices first.');
+        }
+        const selected = [...steady, ...consistent];
+        if (!selected.length) return alert('Add at least one member before publishing.');
+        if (selected.some(m => !m.id)) return alert('Use full names from the active or associate roster.');
+        if (new Set(selected.map(m => m.id)).size !== selected.length) {
+          return alert('Each member can appear only once across both tiers.');
+        }
+        setPublishing(true);
         const payload = {
           title: 'With Gratitude',
           period_label: periodLabel,
           start_date: sDate,
           end_date: eDate,
-          event_count: currentMonthEvents || 0,
-          members_logged: steady.length + consistent.length,
-          choir_avg_rate: currentChoirAvg || 0,
+          event_count: recognition.eventCount,
+          members_logged: recognition.logged,
+          choir_avg_rate: recognition.average,
           steady_servers: steady,
           consistent_servers: consistent,
-          section_standings: sectionStats || [],
+          section_standings: recognition.sections,
           affirmation_quote: quote,
           motto: motto,
           is_published: true,
@@ -1301,69 +1276,39 @@
         };
 
         try {
-          if (currentRecogId) {
-            const { error } = await supabase.from('monthly_recognitions').update(payload).eq('id', currentRecogId);
-            if (error) throw error;
-          } else {
-            const { data, error } = await supabase.from('monthly_recognitions').insert([payload]).select().single();
-            if (error) throw error;
-            if (data) currentRecogId = data.id;
-          }
-
-          currentRecogPublished = true;
-          badge.className = 'badge badge-present';
-          badge.textContent = '🟢 Live on Member Dashboard';
-          metaBar.style.display = 'block';
-          metaText.textContent = `Published and live on all members' dashboards! (Published just now)`;
-          unpubBtn.style.display = 'inline-flex';
-
-          btn.innerHTML = '<span>✓</span> Published to Dashboard!';
-          setTimeout(() => {
-            btn.innerHTML = '<span>✓</span> Update Published Recognition';
-            btn.disabled = false;
-          }, 2500);
-
-          steadyServers = steady;
-          consistentServers = consistent;
-          dateRangeLabel = periodLabel;
+          const samePeriod = currentRecogData?.start_date === sDate && currentRecogData?.end_date === eDate;
+          const table = supabase.from('monthly_recognitions');
+          const write = samePeriod ? table.update(payload).eq('id', currentRecogData.id) : table.insert(payload);
+          const { data, error } = await write.select('id,is_published,start_date,end_date,period_label').single();
+          if (error) throw error;
+          showPublication(data);
           renderGratitudeSection();
+          // Archive only after the new publication succeeds.
+          const archive = await supabase.from('monthly_recognitions')
+            .update({ is_published: false, updated_at: payload.updated_at })
+            .eq('is_published', true).neq('id', data.id).lte('published_at', payload.published_at);
+          if (archive.error) alert('Published, but older periods may still be visible. Retry publishing.');
         } catch (err) {
-          console.error('Error publishing recognition:', err);
-          alert('Could not publish recognition: ' + err.message + '\n\nTip: Make sure you ran supabase/migration_monthly_recognitions.sql in Supabase SQL editor.');
-          btn.disabled = false;
-          btn.innerHTML = '<span>✓</span> Confirm &amp; Publish to Dashboard';
+          alert('Could not confirm publication: ' + err.message);
+        } finally {
+          setPublishing(false);
         }
       }
 
-      // ── Unpublish Recognition ─────────────────────────────────
       async function unpublishRecognition() {
-        if (!confirm('Are you sure you want to hide the Hall of Fame card from all members\' dashboards?')) return;
-        const btn = document.getElementById('btn-unpublish');
-        const confirmBtn = document.getElementById('btn-confirm-publish');
-        const badge = document.getElementById('pub-status-badge');
-        const metaBar = document.getElementById('pub-meta-bar');
-
-        btn.disabled = true;
+        if (!currentRecogData?.is_published || !confirm('Hide all published recognition from member dashboards?')) return;
+        setPublishing(true);
         try {
-          if (currentRecogId) {
-            const { error } = await supabase
-              .from('monthly_recognitions')
-              .update({ is_published: false, updated_at: new Date().toISOString() })
-              .eq('id', currentRecogId);
-            if (error) throw error;
-          }
-
-          currentRecogPublished = false;
-          badge.className = 'badge badge-absent';
-          badge.textContent = '⚪ Not Published (Hidden from Members)';
-          metaBar.style.display = 'none';
-          btn.style.display = 'none';
-          confirmBtn.innerHTML = '<span>✓</span> Confirm &amp; Publish to Dashboard';
-          alert('Recognition unpublished. The card is now hidden from regular members\' dashboards.');
+          const { data, error } = await supabase.from('monthly_recognitions')
+            .update({ is_published: false, updated_at: new Date().toISOString() })
+            .eq('is_published', true).select('id');
+          if (error) throw error;
+          if (!data.some(row => row.id === currentRecogData.id)) throw new Error('Publication changed. Reload to verify.');
+          showPublication({ ...currentRecogData, is_published: false });
         } catch (err) {
-          alert('Error unpublishing: ' + err.message);
+          alert('Could not confirm unpublishing: ' + err.message);
         } finally {
-          btn.disabled = false;
+          setPublishing(false);
         }
       }
 
@@ -1540,14 +1485,8 @@
 
         const quote = document.getElementById('recog-quote-text')?.value;
         const motto = document.getElementById('recog-motto-text')?.value;
-        if (quote) {
-          const qEl = card.querySelector('.gratitude-quote');
-          if (qEl) qEl.textContent = quote;
-        }
-        if (motto) {
-          const mEl = card.querySelector('.gratitude-motto');
-          if (mEl) mEl.textContent = motto;
-        }
+        card.querySelector('.gratitude-quote').textContent = quote;
+        card.querySelector('.gratitude-motto').textContent = motto.trim() || 'Better Music is Built on Steadier People';
 
         if (t1List.length > 0 || t2List.length > 0) {
           card.style.display = 'block';
@@ -1565,14 +1504,14 @@
         const t2Text = document.getElementById('recog-tier-2-text')?.value;
         const t1List = parseNamesList(t1Text);
         const t2List = parseNamesList(t2Text);
-        const quote  = document.getElementById('recog-quote-text')?.value || 'Dili ni ranking — pasalamat lang gyud namo sa mga nagpadayon paghatag panahon ug boses alang sa atong ministeryo.\nKung dili ka pa nakaserve og daghan, okay ra — padayon ta together.';
-        const motto  = document.getElementById('recog-motto-text')?.value || 'Better Music is Built on Steadier People';
+        const quote = document.getElementById('recog-quote-text').value.trim();
+        const motto  = document.getElementById('recog-motto-text').value.trim() || 'Better Music is Built on Steadier People';
 
         const tier1Html = t1List.length > 0
           ? `
             <div class="gratitude-section-label">Steady Servers This Period</div>
             <div class="gratitude-tier-box gratitude-tier-1">
-              <span class="gratitude-tier-subtitle">80%+ attendance across recorded events</span>
+              <span class="gratitude-tier-subtitle">80%+ attendance across services and practices</span>
               <div class="gratitude-names">
                 ${t1List.map(m => `<span>${escHtml(m.full_name)}</span>`).join('<span class="gratitude-dot">·</span>')}
               </div>
@@ -1589,7 +1528,7 @@
           ? `
             <div class="gratitude-section-label">Salamat sa Inyong Pagpadayon</div>
             <div class="gratitude-tier-box gratitude-tier-2">
-              <span class="gratitude-tier-subtitle">50% to under 80% attendance across recorded events</span>
+              <span class="gratitude-tier-subtitle">50% to under 80% attendance across services and practices</span>
               <div class="gratitude-names-sub">
                 ${t2List.map(m => `<span>${escHtml(m.full_name)}</span>`).join('<span class="gratitude-dot">·</span>')}
               </div>
@@ -1610,15 +1549,15 @@
 
             <div class="gratitude-stats">
               <div class="gratitude-stat-box">
-                <div class="gratitude-stat-num">${currentMonthEvents}</div>
+                <div class="gratitude-stat-num">${recognition.eventCount}</div>
                 <div class="gratitude-stat-label">Events Tracked</div>
               </div>
               <div class="gratitude-stat-box">
-                <div class="gratitude-stat-num">${t1List.length + t2List.length}</div>
-                <div class="gratitude-stat-label">Recognized Servers</div>
+                <div class="gratitude-stat-num">${recognition.logged}</div>
+                <div class="gratitude-stat-label">Members Logged</div>
               </div>
               <div class="gratitude-stat-box">
-                <div class="gratitude-stat-num">${currentChoirAvg.toFixed(1)}%</div>
+                <div class="gratitude-stat-num">${recognition.average.toFixed(1)}%</div>
                 <div class="gratitude-stat-label">Choir Avg Rate</div>
               </div>
             </div>
@@ -1646,12 +1585,10 @@
       }
 
       // ── Render Voice Section Standings ─────────────────────────
-      function renderSectionStandings() {
-        const grid = document.getElementById('section-grid');
-        const winnerTag = document.getElementById('section-winner-tag');
+      function calculateSections(rows) {
         const sections = ['soprano', 'alto', 'tenor', 'bass'];
 
-        sectionStats = sections.map(part => {
+        return sections.map(part => {
           const members = rows.filter(r => r.voice_part === part);
           const activeInPart = members.filter(r => r.total > 0);
           const totalPresent = members.reduce((sum, r) => sum + r.present, 0);
@@ -1666,7 +1603,12 @@
             rate,
           };
         }).sort((a, b) => b.rate - a.rate);
+      }
 
+      function renderSectionStandings() {
+        const grid = document.getElementById('section-grid');
+        const winnerTag = document.getElementById('section-winner-tag');
+        const sectionStats = calculateSections(rows);
         const leading = sectionStats[0];
         if (leading && leading.totalSlots > 0) {
           winnerTag.style.display = 'inline-block';
@@ -1772,8 +1714,8 @@
         const t2Text = document.getElementById('recog-tier-2-text')?.value;
         const t1List = parseNamesList(t1Text);
         const t2List = parseNamesList(t2Text);
-        const quote  = document.getElementById('recog-quote-text')?.value || 'Dili ni ranking — pasalamat lang gyud namo sa mga nagpadayon paghatag panahon ug boses alang sa atong ministeryo. Kung dili ka pa nakaserve og daghan, okay ra — padayon ta together.';
-        const motto  = document.getElementById('recog-motto-text')?.value || 'Better Music is Built on Steadier People';
+        const quote = document.getElementById('recog-quote-text').value.trim();
+        const motto  = document.getElementById('recog-motto-text').value.trim() || 'Better Music is Built on Steadier People';
 
         const lines = [
           `✨ SAN VICENTE CHOIR — WITH GRATITUDE ✨`,
@@ -1796,6 +1738,7 @@
           lines.push(t2List.map(m => m.full_name).join(' · '));
         }
 
+        const sectionStats = recognition.sections;
         if (sectionStats.length > 0) {
           lines.push(``);
           lines.push(`🎵 VOICE SECTION STANDINGS:`);
@@ -1808,9 +1751,9 @@
         }
 
         lines.push(``);
-        lines.push(`📊 Choir Turnout: ${currentChoirAvg.toFixed(1)}% across ${currentMonthEvents} tracked events`);
+        lines.push(`📊 Choir Turnout: ${recognition.average.toFixed(1)}% across ${recognition.eventCount} services and practices (${recognition.logged} members logged)`);
         lines.push(``);
-        lines.push(`"${quote}"`);
+        if (quote) lines.push(`"${quote}"`);
         lines.push(``);
         lines.push(`🎶 ${motto.toUpperCase()}`);
 
@@ -1910,6 +1853,11 @@
         recalculateRecognitionTiers(s, e);
       });
 
+      for (const id of ['recog-start-date', 'recog-end-date']) {
+        document.getElementById(id).addEventListener('change', () => {
+          document.getElementById('btn-recog-recalc').click();
+        });
+      }
       document.getElementById('btn-recog-recalc').addEventListener('click', () => {
         const s = document.getElementById('recog-start-date').value;
         const e = document.getElementById('recog-end-date').value;
